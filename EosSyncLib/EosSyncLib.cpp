@@ -60,7 +60,7 @@ void EosSyncStatus::ResetTimestamp()
 
 ////////////////////////////////////////////////////////////////////////////////
 
-void EosSyncStatus::UpdateFromChild(const EosSyncStatus &childStatus)
+void EosSyncStatus::UpdateFromChild(const EosSyncStatus& childStatus)
 {
   if (m_Value == SYNC_STATUS_COMPLETE && childStatus.m_Value != SYNC_STATUS_COMPLETE)
     SetValue(SYNC_STATUS_RUNNING);
@@ -75,28 +75,28 @@ void EosSyncStatus::UpdateFromChild(const EosSyncStatus &childStatus)
 
 ////////////////////////////////////////////////////////////////////////////////
 
-bool EosTarget::sDecimalNumber::operator==(const sDecimalNumber &other) const
+bool EosTarget::sDecimalNumber::operator==(const sDecimalNumber& other) const
 {
   return (whole == other.whole && decimal == other.decimal);
 }
 
 ////////////////////////////////////////////////////////////////////////////////
 
-bool EosTarget::sDecimalNumber::operator<(const sDecimalNumber &other) const
+bool EosTarget::sDecimalNumber::operator<(const sDecimalNumber& other) const
 {
   return ((whole == other.whole) ? (decimal < other.decimal) : (whole < other.whole));
 }
 
 ////////////////////////////////////////////////////////////////////////////////
 
-bool EosTarget::sTargetKey::operator==(const sTargetKey &other) const
+bool EosTarget::sTargetKey::operator==(const sTargetKey& other) const
 {
   return (num == other.num && part == other.part);
 }
 
 ////////////////////////////////////////////////////////////////////////////////
 
-bool EosTarget::sTargetKey::operator<(const sTargetKey &other) const
+bool EosTarget::sTargetKey::operator<(const sTargetKey& other) const
 {
   return ((num == other.num) ? (part < other.part) : (num < other.num));
 }
@@ -114,7 +114,7 @@ void EosTarget::Clear()
 {
   for (PROP_GROUPS::iterator i = m_PropGroups.begin(); i != m_PropGroups.end(); i++)
   {
-    sPropertyGroup &group = i->second;
+    sPropertyGroup& group = i->second;
     group.props.clear();
     group.initialized = false;
   }
@@ -122,7 +122,7 @@ void EosTarget::Clear()
 
 ////////////////////////////////////////////////////////////////////////////////
 
-void EosTarget::Recv(EosLog &log, EosOsc::sCommand &command, const sPathData &pathData)
+void EosTarget::Recv(EosLog& log, EosOsc::sCommand& command, const sPathData& pathData)
 {
   switch (m_Status.GetValue())
   {
@@ -135,7 +135,7 @@ void EosTarget::Recv(EosLog &log, EosOsc::sCommand &command, const sPathData &pa
       PROP_GROUPS::iterator i = m_PropGroups.find(pathData.group);
       if (i != m_PropGroups.end())
       {
-        sPropertyGroup &group = i->second;
+        sPropertyGroup& group = i->second;
         size_t propOffset = 0;
 
         size_t numProps = (pathData.isList ? pathData.listSize : command.argCount);
@@ -167,7 +167,7 @@ void EosTarget::Recv(EosLog &log, EosOsc::sCommand &command, const sPathData &pa
             size_t propIndex = (propOffset + j);
             if (propIndex < group.props.size())
             {
-              sProperty &prop = group.props[propIndex];
+              sProperty& prop = group.props[propIndex];
               if (!command.args[j].GetString(prop.value))
                 prop.value.clear();
               prop.initialized = true;
@@ -192,7 +192,7 @@ void EosTarget::Recv(EosLog &log, EosOsc::sCommand &command, const sPathData &pa
         bool gotAllProps = true;
         for (PROP_GROUPS::const_iterator j = m_PropGroups.begin(); j != m_PropGroups.end() && gotAllProps; j++)
         {
-          const sPropertyGroup &g = j->second;
+          const sPropertyGroup& g = j->second;
           if (g.initialized)
           {
             for (PROPS::const_iterator k = g.props.begin(); k != g.props.end() && gotAllProps; k++)
@@ -238,7 +238,7 @@ void EosTarget::ClearDirty()
 
 ////////////////////////////////////////////////////////////////////////////////
 
-const char *EosTarget::GetNameForTargetType(EnumEosTargetType type)
+const char* EosTarget::GetNameForTargetType(EnumEosTargetType type)
 {
   switch (type)
   {
@@ -265,7 +265,7 @@ const char *EosTarget::GetNameForTargetType(EnumEosTargetType type)
 
 ////////////////////////////////////////////////////////////////////////////////
 
-void EosTarget::InitializePropGroupsForTargetType(EnumEosTargetType type, PROP_GROUPS &propGroups)
+void EosTarget::InitializePropGroupsForTargetType(EnumEosTargetType type, PROP_GROUPS& propGroups)
 {
   propGroups.clear();
   std::string general;
@@ -276,6 +276,8 @@ void EosTarget::InitializePropGroupsForTargetType(EnumEosTargetType type, PROP_G
     case EOS_TARGET_PATCH:
       propGroups[general] = emptyGroup;
       propGroups["notes"] = emptyGroup;
+      propGroups["augment3d/beam"] = emptyGroup;
+      propGroups["augment3d/position"] = emptyGroup;
       break;
 
     case EOS_TARGET_CUELIST:
@@ -335,7 +337,7 @@ void EosTarget::InitializePropGroupsForTargetType(EnumEosTargetType type, PROP_G
 
 ////////////////////////////////////////////////////////////////////////////////
 
-bool EosTarget::ExtractPathData(const std::string &path, size_t offset, sPathData &pathData)
+bool EosTarget::ExtractPathData(const std::string& path, size_t offset, sPathData& pathData)
 {
   // expecting the following variants:
   //
@@ -450,7 +452,12 @@ bool EosTarget::ExtractPathData(const std::string &path, size_t offset, sPathDat
             gotList = true;
         }
         else
-          pathData.group = part;
+        {
+          if (!pathData.group.empty())
+            pathData.group += +"/";
+
+          pathData.group += part;
+        }
       }
       else
       {
@@ -468,7 +475,7 @@ bool EosTarget::ExtractPathData(const std::string &path, size_t offset, sPathDat
 
 ////////////////////////////////////////////////////////////////////////////////
 
-bool EosTarget::GetNumberFromString(const std::string &str, sDecimalNumber &num)
+bool EosTarget::GetNumberFromString(const std::string& str, sDecimalNumber& num)
 {
   // get id portion
   if (!str.empty())
@@ -477,7 +484,7 @@ bool EosTarget::GetNumberFromString(const std::string &str, sDecimalNumber &num)
     if (n == std::string::npos)
     {
       // whole number
-      const char *s = str.c_str();
+      const char* s = str.c_str();
       if (OSCArgument::IsIntString(s))
       {
         num.whole = atoi(s);
@@ -492,7 +499,7 @@ bool EosTarget::GetNumberFromString(const std::string &str, sDecimalNumber &num)
       if (n != 0)
       {
         std::string wholeStr(str, 0, n);
-        const char *s = wholeStr.c_str();
+        const char* s = wholeStr.c_str();
         if (wholeStr == "-")
         {
           num.whole = 0;
@@ -513,14 +520,14 @@ bool EosTarget::GetNumberFromString(const std::string &str, sDecimalNumber &num)
       if (++n < str.size())
       {
         std::string decimalStr(str.substr(n, str.size() - n));
-        const char *s = decimalStr.c_str();
+        const char* s = decimalStr.c_str();
 
         if (s)
         {
           num.decimal = 0;
 
           int exp = TARGET_DECIMALS;
-          for (const char *p = s; *p; p++)
+          for (const char* p = s; *p; p++)
           {
             if (--exp < 0)
               break;
@@ -550,7 +557,7 @@ bool EosTarget::GetNumberFromString(const std::string &str, sDecimalNumber &num)
 
 ////////////////////////////////////////////////////////////////////////////////
 
-void EosTarget::GetStringFromNumber(const sDecimalNumber &num, std::string &str)
+void EosTarget::GetStringFromNumber(const sDecimalNumber& num, std::string& str)
 {
   str.clear();
 
@@ -614,7 +621,7 @@ void EosTargetList::Clear()
 {
   for (TARGETS::const_iterator i = m_Targets.begin(); i != m_Targets.end(); i++)
   {
-    const PARTS &parts = i->second.list;
+    const PARTS& parts = i->second.list;
     for (PARTS::const_iterator j = parts.begin(); j != parts.end(); j++)
       delete j->second;
   }
@@ -628,7 +635,7 @@ void EosTargetList::Clear()
 
 ////////////////////////////////////////////////////////////////////////////////
 
-void EosTargetList::Tick(EosTcp &tcp, EosOsc &osc)
+void EosTargetList::Tick(EosTcp& tcp, EosOsc& osc)
 {
   switch (m_StatusInternal.GetValue())
   {
@@ -658,7 +665,7 @@ void EosTargetList::Tick(EosTcp &tcp, EosOsc &osc)
 
         for (TARGETS::iterator i = m_Targets.begin(); i != m_Targets.end(); i++)
         {
-          sParts &parts = i->second;
+          sParts& parts = i->second;
           if (!parts.initialized)
           {
             // Notify created a placeholder for a newly added target, request info
@@ -693,7 +700,7 @@ void EosTargetList::Tick(EosTcp &tcp, EosOsc &osc)
           {
             for (PARTS::const_iterator j = parts.list.begin(); j != parts.list.end(); j++)
             {
-              EosTarget *target = j->second;
+              EosTarget* target = j->second;
               if (target->GetStatus().GetValue() != EosSyncStatus::SYNC_STATUS_COMPLETE)
                 allTargetsComplete = false;
             }
@@ -720,7 +727,7 @@ void EosTargetList::Tick(EosTcp &tcp, EosOsc &osc)
 
 ////////////////////////////////////////////////////////////////////////////////
 
-void EosTargetList::Recv(EosTcp &tcp, EosOsc &osc, EosLog &log, EosOsc::sCommand &command)
+void EosTargetList::Recv(EosTcp& tcp, EosOsc& osc, EosLog& log, EosOsc::sCommand& command)
 {
   switch (m_StatusInternal.GetValue())
   {
@@ -855,7 +862,7 @@ void EosTargetList::Recv(EosTcp &tcp, EosOsc &osc, EosLog &log, EosOsc::sCommand
 
 ////////////////////////////////////////////////////////////////////////////////
 
-void EosTargetList::ProcessReceviedTarget(EosLog &log, EosOsc::sCommand &command, const EosTarget::sPathData &pathData)
+void EosTargetList::ProcessReceviedTarget(EosLog& log, EosOsc::sCommand& command, const EosTarget::sPathData& pathData)
 {
   int part = pathData.key.part;
   switch (m_Type)
@@ -917,7 +924,7 @@ void EosTargetList::ProcessReceviedTarget(EosLog &log, EosOsc::sCommand &command
     TARGETS::iterator i = m_Targets.find(pathData.key.num);
     if (i != m_Targets.end())
     {
-      PARTS &parts = i->second.list;
+      PARTS& parts = i->second.list;
       PARTS::iterator j = parts.find(part);
       if (j != parts.end())
       {
@@ -934,7 +941,7 @@ void EosTargetList::ProcessReceviedTarget(EosLog &log, EosOsc::sCommand &command
   {
     // add target
     bool added = false;
-    EosTarget *target = 0;
+    EosTarget* target = 0;
     TARGETS::iterator i = m_Targets.find(pathData.key.num);
     if (i == m_Targets.end())
     {
@@ -948,7 +955,7 @@ void EosTargetList::ProcessReceviedTarget(EosLog &log, EosOsc::sCommand &command
     }
     else
     {
-      sParts &parts = i->second;
+      sParts& parts = i->second;
       parts.initialized = true;
       PARTS::iterator j = parts.list.find(part);
       if (j == parts.list.end())
@@ -990,7 +997,7 @@ void EosTargetList::ProcessReceviedTarget(EosLog &log, EosOsc::sCommand &command
 
 ////////////////////////////////////////////////////////////////////////////////
 
-void EosTargetList::Notify(EosLog &log, EosOsc::sCommand &command)
+void EosTargetList::Notify(EosLog& log, EosOsc::sCommand& command)
 {
   if (m_InitialSync.complete)
   {
@@ -1001,7 +1008,7 @@ void EosTargetList::Notify(EosLog &log, EosOsc::sCommand &command)
       std::set<EosTarget::sDecimalNumber> targets;
       for (size_t i = 1; i < command.argCount; i++)
       {
-        OSCArgument &arg = command.args[i];
+        OSCArgument& arg = command.args[i];
         double d;
         if (arg.GetDouble(d))
         {
@@ -1027,7 +1034,7 @@ void EosTargetList::Notify(EosLog &log, EosOsc::sCommand &command)
               if (n != std::string::npos && n != 0 && n < (str.size() - 1))
               {
                 std::string range(str, 0, n++);
-                const char *s = range.c_str();
+                const char* s = range.c_str();
                 if (OSCArgument::IsIntString(s))
                 {
                   int rangeStart = atoi(s);
@@ -1064,7 +1071,7 @@ void EosTargetList::Notify(EosLog &log, EosOsc::sCommand &command)
       {
         for (std::set<EosTarget::sDecimalNumber>::const_iterator i = targets.begin(); i != targets.end(); i++)
         {
-          const EosTarget::sDecimalNumber &targetNumber = *i;
+          const EosTarget::sDecimalNumber& targetNumber = *i;
           TARGETS::iterator j = m_Targets.find(targetNumber);
           if (j == m_Targets.end())
           {
@@ -1075,7 +1082,7 @@ void EosTargetList::Notify(EosLog &log, EosOsc::sCommand &command)
           else
           {
             // existing target changed, remove exising and leave placeholder
-            sParts &parts = j->second;
+            sParts& parts = j->second;
             for (PARTS::iterator k = parts.list.begin(); k != parts.list.end(); k++)
               DeleteTarget(k->second);
             parts.list.clear();
@@ -1104,7 +1111,7 @@ void EosTargetList::Notify(EosLog &log, EosOsc::sCommand &command)
 
 ////////////////////////////////////////////////////////////////////////////////
 
-void EosTargetList::DeleteTarget(EosTarget *target)
+void EosTargetList::DeleteTarget(EosTarget* target)
 {
   for (UID_LOOKUP::iterator i = m_UIDLookup.begin(); i != m_UIDLookup.end();)
   {
@@ -1126,7 +1133,7 @@ void EosTargetList::ClearDirty()
   {
     for (TARGETS::const_iterator i = m_Targets.begin(); i != m_Targets.end(); i++)
     {
-      const PARTS &parts = i->second.list;
+      const PARTS& parts = i->second.list;
       for (PARTS::const_iterator j = parts.begin(); j != parts.end(); j++)
         j->second->ClearDirty();
     }
@@ -1167,7 +1174,7 @@ void EosSyncData::Clear()
 {
   for (SHOW_DATA::const_iterator i = m_ShowData.begin(); i != m_ShowData.end(); i++)
   {
-    const TARGETLIST_DATA &targetListData = i->second;
+    const TARGETLIST_DATA& targetListData = i->second;
     for (TARGETLIST_DATA::const_iterator j = targetListData.begin(); j != targetListData.end(); j++)
       delete j->second;
   }
@@ -1193,12 +1200,12 @@ void EosSyncData::Initialize()
 
 ////////////////////////////////////////////////////////////////////////////////
 
-const EosTargetList *EosSyncData::GetTargetList(EosTarget::EnumEosTargetType type, int listId) const
+const EosTargetList* EosSyncData::GetTargetList(EosTarget::EnumEosTargetType type, int listId) const
 {
   SHOW_DATA::const_iterator i = m_ShowData.find(type);
   if (i != m_ShowData.end())
   {
-    const TARGETLIST_DATA &lists = i->second;
+    const TARGETLIST_DATA& lists = i->second;
     TARGETLIST_DATA::const_iterator j = lists.find(listId);
     if (j != lists.end())
       return j->second;
@@ -1209,16 +1216,16 @@ const EosTargetList *EosSyncData::GetTargetList(EosTarget::EnumEosTargetType typ
 
 ////////////////////////////////////////////////////////////////////////////////
 
-void EosSyncData::TickRunning(EosTcp &tcp, EosOsc &osc, EosLog &log)
+void EosSyncData::TickRunning(EosTcp& tcp, EosOsc& osc, EosLog& log)
 {
   bool allShowDataComplete = true;
 
   for (SHOW_DATA::const_iterator i = m_ShowData.begin(); i != m_ShowData.end(); i++)
   {
-    const TARGETLIST_DATA &targetListData = i->second;
+    const TARGETLIST_DATA& targetListData = i->second;
     for (TARGETLIST_DATA::const_iterator j = targetListData.begin(); j != targetListData.end(); j++)
     {
-      EosTargetList *t = j->second;
+      EosTargetList* t = j->second;
       if (t->GetStatus().GetValue() != EosSyncStatus::SYNC_STATUS_COMPLETE)
       {
         bool wasInitialSyncComplete = t->GetInitialSync().complete;
@@ -1245,12 +1252,12 @@ void EosSyncData::TickRunning(EosTcp &tcp, EosOsc &osc, EosLog &log)
 
 ////////////////////////////////////////////////////////////////////////////////
 
-void EosSyncData::OnTargeListInitialSyncComplete(EosTargetList &targetList)
+void EosSyncData::OnTargeListInitialSyncComplete(EosTargetList& targetList)
 {
   if (targetList.GetType() == EosTarget::EOS_TARGET_CUELIST)
   {
     // add all cues in the cuelist
-    const EosTargetList::TARGETS &targets = targetList.GetTargets();
+    const EosTargetList::TARGETS& targets = targetList.GetTargets();
     if (!targets.empty())
     {
       for (EosTargetList::TARGETS::const_iterator i = targets.begin(); i != targets.end(); i++)
@@ -1263,7 +1270,7 @@ void EosSyncData::OnTargeListInitialSyncComplete(EosTargetList &targetList)
         }
         else
         {
-          TARGETLIST_DATA &targetListData = j->second;
+          TARGETLIST_DATA& targetListData = j->second;
           TARGETLIST_DATA::iterator k = targetListData.find(cueListId);
           if (k == targetListData.end())
           {
@@ -1284,7 +1291,7 @@ void EosSyncData::OnTargeListInitialSyncComplete(EosTargetList &targetList)
       SHOW_DATA::iterator j = m_ShowData.find(EosTarget::EOS_TARGET_CUE);
       if (j == m_ShowData.end())
       {
-        EosTargetList *dummyCueList = new EosTargetList(EosTarget::EOS_TARGET_CUE, cueListId);
+        EosTargetList* dummyCueList = new EosTargetList(EosTarget::EOS_TARGET_CUE, cueListId);
         dummyCueList->InitializeAsDummy();
         m_ShowData[EosTarget::EOS_TARGET_CUE][cueListId] = dummyCueList;
       }
@@ -1294,7 +1301,7 @@ void EosSyncData::OnTargeListInitialSyncComplete(EosTargetList &targetList)
 
 ////////////////////////////////////////////////////////////////////////////////
 
-void EosSyncData::Recv(EosTcp &tcp, EosOsc &osc, EosLog &log)
+void EosSyncData::Recv(EosTcp& tcp, EosOsc& osc, EosLog& log)
 {
   EosOsc::CMD_Q cmdQ;
   osc.Recv(tcp, TCP_RECV_TIMEOUT, cmdQ);
@@ -1309,7 +1316,7 @@ void EosSyncData::Recv(EosTcp &tcp, EosOsc &osc, EosLog &log)
 
 ////////////////////////////////////////////////////////////////////////////////
 
-void EosSyncData::RecvCmd(EosTcp &tcp, EosOsc &osc, EosLog &log, EosOsc::sCommand &cmd)
+void EosSyncData::RecvCmd(EosTcp& tcp, EosOsc& osc, EosLog& log, EosOsc::sCommand& cmd)
 {
   // is this a /get reply?
   static const std::string sGetReply("/eos/out/get/");
@@ -1321,7 +1328,7 @@ void EosSyncData::RecvCmd(EosTcp &tcp, EosOsc &osc, EosLog &log, EosOsc::sComman
       bool found = false;
       for (SHOW_DATA::iterator i = m_ShowData.begin(); i != m_ShowData.end(); i++)
       {
-        TARGETLIST_DATA &targetData = i->second;
+        TARGETLIST_DATA& targetData = i->second;
         EosTarget::EnumEosTargetType type = i->first;
         std::string replyPath(sGetReply);
         replyPath.append(EosTarget::GetNameForTargetType(type));
@@ -1336,7 +1343,7 @@ void EosSyncData::RecvCmd(EosTcp &tcp, EosOsc &osc, EosLog &log, EosOsc::sComman
             if (cmd.path.size() > replyPath.size())
             {
               std::string listStr(cmd.path, replyPath.size() + 1);
-              const char *s = listStr.c_str();
+              const char* s = listStr.c_str();
               if (s)
                 listId = atoi(s);
             }
@@ -1348,7 +1355,7 @@ void EosSyncData::RecvCmd(EosTcp &tcp, EosOsc &osc, EosLog &log, EosOsc::sComman
           TARGETLIST_DATA::iterator j = targetData.find(listId);
           if (j != targetData.end())
           {
-            EosTargetList *targetList = j->second;
+            EosTargetList* targetList = j->second;
             targetList->Recv(tcp, osc, log, cmd);
             m_Status.UpdateFromChild(targetList->GetStatus());
             if (type == EosTarget::EOS_TARGET_CUELIST)
@@ -1387,7 +1394,7 @@ void EosSyncData::RecvCmd(EosTcp &tcp, EosOsc &osc, EosLog &log, EosOsc::sComman
       bool found = false;
       for (SHOW_DATA::iterator i = m_ShowData.begin(); i != m_ShowData.end(); i++)
       {
-        TARGETLIST_DATA &targetData = i->second;
+        TARGETLIST_DATA& targetData = i->second;
         EosTarget::EnumEosTargetType type = i->first;
         std::string notifyPath(sNotify);
         notifyPath.append(EosTarget::GetNameForTargetType(type));
@@ -1402,7 +1409,7 @@ void EosSyncData::RecvCmd(EosTcp &tcp, EosOsc &osc, EosLog &log, EosOsc::sComman
             if (cmd.path.size() > notifyPath.size())
             {
               std::string listStr(cmd.path, notifyPath.size() + 1);
-              const char *s = listStr.c_str();
+              const char* s = listStr.c_str();
               if (s)
                 listId = atoi(s);
             }
@@ -1412,7 +1419,7 @@ void EosSyncData::RecvCmd(EosTcp &tcp, EosOsc &osc, EosLog &log, EosOsc::sComman
           }
 
           TARGETLIST_DATA::iterator j = targetData.find(listId);
-          EosTargetList *targetList = ((j == targetData.end()) ? 0 : j->second);
+          EosTargetList* targetList = ((j == targetData.end()) ? 0 : j->second);
 
           // target list does not exist
           if (!targetList && type == EosTarget::EOS_TARGET_CUE)
@@ -1469,17 +1476,17 @@ void EosSyncData::RecvCmd(EosTcp &tcp, EosOsc &osc, EosLog &log, EosOsc::sComman
 void EosSyncData::RemoveOrphanedCues()
 {
   SHOW_DATA::const_iterator showDataConstIter = m_ShowData.find(EosTarget::EOS_TARGET_CUELIST);
-  const TARGETLIST_DATA *cueListList = ((showDataConstIter == m_ShowData.end()) ? 0 : (&showDataConstIter->second));
+  const TARGETLIST_DATA* cueListList = ((showDataConstIter == m_ShowData.end()) ? 0 : (&showDataConstIter->second));
   if (cueListList)
   {
     TARGETLIST_DATA::const_iterator targetListConstIter = cueListList->find(0);
-    const EosTargetList *cueList = ((targetListConstIter == cueListList->end()) ? 0 : targetListConstIter->second);
+    const EosTargetList* cueList = ((targetListConstIter == cueListList->end()) ? 0 : targetListConstIter->second);
     if (cueList)
     {
-      const EosTargetList::TARGETS &cueListTargets = cueList->GetTargets();
+      const EosTargetList::TARGETS& cueListTargets = cueList->GetTargets();
 
       SHOW_DATA::iterator showDataIter = m_ShowData.find(EosTarget::EOS_TARGET_CUE);
-      TARGETLIST_DATA *cues = ((showDataIter == m_ShowData.end()) ? 0 : (&showDataIter->second));
+      TARGETLIST_DATA* cues = ((showDataIter == m_ShowData.end()) ? 0 : (&showDataIter->second));
       if (cues)
       {
         for (TARGETLIST_DATA::iterator i = cues->begin(); i != cues->end();)
@@ -1506,7 +1513,7 @@ void EosSyncData::RemoveOrphanedCues()
 
 ////////////////////////////////////////////////////////////////////////////////
 
-void EosSyncData::Tick(EosTcp &tcp, EosOsc &osc, EosLog &log)
+void EosSyncData::Tick(EosTcp& tcp, EosOsc& osc, EosLog& log)
 {
   switch (m_Status.GetValue())
   {
@@ -1526,7 +1533,7 @@ void EosSyncData::ClearDirty()
   {
     for (SHOW_DATA::const_iterator i = m_ShowData.begin(); i != m_ShowData.end(); i++)
     {
-      const TARGETLIST_DATA &targetData = i->second;
+      const TARGETLIST_DATA& targetData = i->second;
       for (TARGETLIST_DATA::const_iterator j = targetData.begin(); j != targetData.end(); j++)
         j->second->ClearDirty();
     }
@@ -1535,7 +1542,7 @@ void EosSyncData::ClearDirty()
   }
 }
 
-void EosSyncData::SetSubscribedTypes(const EosTarget::TYPE_LIST &list)
+void EosSyncData::SetSubscribedTypes(const EosTarget::TYPE_LIST& list)
 {
   Clear();
   m_Status.SetValue(EosSyncStatus::EnumSyncStatus::SYNC_STATUS_UNINTIALIZED);
@@ -1561,7 +1568,7 @@ EosSyncLib::~EosSyncLib()
 
 ////////////////////////////////////////////////////////////////////////////////
 
-bool EosSyncLib::Initialize(const char *ip, unsigned short port, const EosTarget::TYPE_LIST *list)
+bool EosSyncLib::Initialize(const char* ip, unsigned short port, const EosTarget::TYPE_LIST* list)
 {
   if (list)
   {
@@ -1630,136 +1637,136 @@ void EosSyncLib::Tick()
 
 ////////////////////////////////////////////////////////////////////////////////
 
-bool EosSyncLib::Send(OSCPacketWriter &packet, bool immediate)
+bool EosSyncLib::Send(OSCPacketWriter& packet, bool immediate)
 {
   return (IsConnected() && m_Osc->Send(*m_Tcp, packet, immediate));
 }
 
 ////////////////////////////////////////////////////////////////////////////////
 
-const EosTargetList &EosSyncLib::GetPatch() const
+const EosTargetList& EosSyncLib::GetPatch() const
 {
-  const EosTargetList *list = m_Data.GetTargetList(EosTarget::EOS_TARGET_PATCH, /*listId*/ 0);
+  const EosTargetList* list = m_Data.GetTargetList(EosTarget::EOS_TARGET_PATCH, /*listId*/ 0);
   return (list ? (*list) : EosTargetList::sm_InvalidTargetList);
 }
 
 ////////////////////////////////////////////////////////////////////////////////
 
-const EosTargetList &EosSyncLib::GetCueList() const
+const EosTargetList& EosSyncLib::GetCueList() const
 {
-  const EosTargetList *list = m_Data.GetTargetList(EosTarget::EOS_TARGET_CUELIST, /*listId*/ 0);
+  const EosTargetList* list = m_Data.GetTargetList(EosTarget::EOS_TARGET_CUELIST, /*listId*/ 0);
   return (list ? (*list) : EosTargetList::sm_InvalidTargetList);
 }
 
 ////////////////////////////////////////////////////////////////////////////////
 
-const EosTargetList &EosSyncLib::GetCue(int listId) const
+const EosTargetList& EosSyncLib::GetCue(int listId) const
 {
-  const EosTargetList *list = m_Data.GetTargetList(EosTarget::EOS_TARGET_CUE, listId);
+  const EosTargetList* list = m_Data.GetTargetList(EosTarget::EOS_TARGET_CUE, listId);
   return (list ? (*list) : EosTargetList::sm_InvalidTargetList);
 }
 
 ////////////////////////////////////////////////////////////////////////////////
 
-const EosTargetList &EosSyncLib::GetGroups() const
+const EosTargetList& EosSyncLib::GetGroups() const
 {
-  const EosTargetList *list = m_Data.GetTargetList(EosTarget::EOS_TARGET_GROUP, /*listId*/ 0);
+  const EosTargetList* list = m_Data.GetTargetList(EosTarget::EOS_TARGET_GROUP, /*listId*/ 0);
   return (list ? (*list) : EosTargetList::sm_InvalidTargetList);
 }
 
 ////////////////////////////////////////////////////////////////////////////////
 
-const EosTargetList &EosSyncLib::GetMacros() const
+const EosTargetList& EosSyncLib::GetMacros() const
 {
-  const EosTargetList *list = m_Data.GetTargetList(EosTarget::EOS_TARGET_MACRO, /*listId*/ 0);
+  const EosTargetList* list = m_Data.GetTargetList(EosTarget::EOS_TARGET_MACRO, /*listId*/ 0);
   return (list ? (*list) : EosTargetList::sm_InvalidTargetList);
 }
 
 ////////////////////////////////////////////////////////////////////////////////
 
-const EosTargetList &EosSyncLib::GetSubs() const
+const EosTargetList& EosSyncLib::GetSubs() const
 {
-  const EosTargetList *list = m_Data.GetTargetList(EosTarget::EOS_TARGET_SUB, /*listId*/ 0);
+  const EosTargetList* list = m_Data.GetTargetList(EosTarget::EOS_TARGET_SUB, /*listId*/ 0);
   return (list ? (*list) : EosTargetList::sm_InvalidTargetList);
 }
 
 ////////////////////////////////////////////////////////////////////////////////
 
-const EosTargetList &EosSyncLib::GetPresets() const
+const EosTargetList& EosSyncLib::GetPresets() const
 {
-  const EosTargetList *list = m_Data.GetTargetList(EosTarget::EOS_TARGET_PRESET, /*listId*/ 0);
+  const EosTargetList* list = m_Data.GetTargetList(EosTarget::EOS_TARGET_PRESET, /*listId*/ 0);
   return (list ? (*list) : EosTargetList::sm_InvalidTargetList);
 }
 
 ////////////////////////////////////////////////////////////////////////////////
 
-const EosTargetList &EosSyncLib::GetIntensityPalettes() const
+const EosTargetList& EosSyncLib::GetIntensityPalettes() const
 {
-  const EosTargetList *list = m_Data.GetTargetList(EosTarget::EOS_TARGET_IP, /*listId*/ 0);
+  const EosTargetList* list = m_Data.GetTargetList(EosTarget::EOS_TARGET_IP, /*listId*/ 0);
   return (list ? (*list) : EosTargetList::sm_InvalidTargetList);
 }
 
 ////////////////////////////////////////////////////////////////////////////////
 
-const EosTargetList &EosSyncLib::GetFocusPalettes() const
+const EosTargetList& EosSyncLib::GetFocusPalettes() const
 {
-  const EosTargetList *list = m_Data.GetTargetList(EosTarget::EOS_TARGET_FP, /*listId*/ 0);
+  const EosTargetList* list = m_Data.GetTargetList(EosTarget::EOS_TARGET_FP, /*listId*/ 0);
   return (list ? (*list) : EosTargetList::sm_InvalidTargetList);
 }
 
 ////////////////////////////////////////////////////////////////////////////////
 
-const EosTargetList &EosSyncLib::GetColorPalettes() const
+const EosTargetList& EosSyncLib::GetColorPalettes() const
 {
-  const EosTargetList *list = m_Data.GetTargetList(EosTarget::EOS_TARGET_CP, /*listId*/ 0);
+  const EosTargetList* list = m_Data.GetTargetList(EosTarget::EOS_TARGET_CP, /*listId*/ 0);
   return (list ? (*list) : EosTargetList::sm_InvalidTargetList);
 }
 
 ////////////////////////////////////////////////////////////////////////////////
 
-const EosTargetList &EosSyncLib::GetBeamPalettes() const
+const EosTargetList& EosSyncLib::GetBeamPalettes() const
 {
-  const EosTargetList *list = m_Data.GetTargetList(EosTarget::EOS_TARGET_BP, /*listId*/ 0);
+  const EosTargetList* list = m_Data.GetTargetList(EosTarget::EOS_TARGET_BP, /*listId*/ 0);
   return (list ? (*list) : EosTargetList::sm_InvalidTargetList);
 }
 
 ////////////////////////////////////////////////////////////////////////////////
 
-const EosTargetList &EosSyncLib::GetCurves() const
+const EosTargetList& EosSyncLib::GetCurves() const
 {
-  const EosTargetList *list = m_Data.GetTargetList(EosTarget::EOS_TARGET_CURVE, /*listId*/ 0);
+  const EosTargetList* list = m_Data.GetTargetList(EosTarget::EOS_TARGET_CURVE, /*listId*/ 0);
   return (list ? (*list) : EosTargetList::sm_InvalidTargetList);
 }
 
 ////////////////////////////////////////////////////////////////////////////////
 
-const EosTargetList &EosSyncLib::GetEffects() const
+const EosTargetList& EosSyncLib::GetEffects() const
 {
-  const EosTargetList *list = m_Data.GetTargetList(EosTarget::EOS_TARGET_FX, /*listId*/ 0);
+  const EosTargetList* list = m_Data.GetTargetList(EosTarget::EOS_TARGET_FX, /*listId*/ 0);
   return (list ? (*list) : EosTargetList::sm_InvalidTargetList);
 }
 
 ////////////////////////////////////////////////////////////////////////////////
 
-const EosTargetList &EosSyncLib::GetSnapshots() const
+const EosTargetList& EosSyncLib::GetSnapshots() const
 {
-  const EosTargetList *list = m_Data.GetTargetList(EosTarget::EOS_TARGET_SNAP, /*listId*/ 0);
+  const EosTargetList* list = m_Data.GetTargetList(EosTarget::EOS_TARGET_SNAP, /*listId*/ 0);
   return (list ? (*list) : EosTargetList::sm_InvalidTargetList);
 }
 
 ////////////////////////////////////////////////////////////////////////////////
 
-const EosTargetList &EosSyncLib::GetPixelMaps() const
+const EosTargetList& EosSyncLib::GetPixelMaps() const
 {
-  const EosTargetList *list = m_Data.GetTargetList(EosTarget::EOS_TARGET_PIXMAP, /*listId*/ 0);
+  const EosTargetList* list = m_Data.GetTargetList(EosTarget::EOS_TARGET_PIXMAP, /*listId*/ 0);
   return (list ? (*list) : EosTargetList::sm_InvalidTargetList);
 }
 
 ////////////////////////////////////////////////////////////////////////////////
 
-const EosTargetList &EosSyncLib::GetMagicSheets() const
+const EosTargetList& EosSyncLib::GetMagicSheets() const
 {
-  const EosTargetList *list = m_Data.GetTargetList(EosTarget::EOS_TARGET_MS, /*listId*/ 0);
+  const EosTargetList* list = m_Data.GetTargetList(EosTarget::EOS_TARGET_MS, /*listId*/ 0);
   return (list ? (*list) : EosTargetList::sm_InvalidTargetList);
 }
 

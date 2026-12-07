@@ -44,50 +44,43 @@ public:
     ~sCommand();
     void clear();
     std::string path;
-    OSCArgument *args;
+    OSCArgument* args;
     size_t argCount;
-    char *buf;
+    char* buf;
   };
 
-  typedef std::queue<sCommand *> CMD_Q;
+  typedef std::queue<sCommand*> CMD_Q;
 
-  EosOsc(EosLog &log);
+  EosOsc(EosLog& log);
   ~EosOsc();
 
-  bool Send(EosTcp &tcp, const OSCPacketWriter &packet, bool immediate);
-  void Recv(EosTcp &tcp, unsigned int timeoutMS, CMD_Q &cmdQ);
-  void Tick(EosTcp &tcp);
-  void OSCParserClient_Log(const std::string &message);
-  void OSCParserClient_Send(const char * /*buf*/, size_t /*size*/) {}
+  bool Send(EosTcp& tcp, const OSCPacketWriter& packet, bool immediate);
+  void Recv(EosTcp& tcp, unsigned int timeoutMS, CMD_Q& cmdQ);
+  void Tick(EosTcp& tcp);
+  void OSCParserClient_Log(const std::string& message);
+  void OSCParserClient_Send(const char* /*buf*/, size_t /*size*/) {}
 
 private:
   struct sQueuedPacket
   {
-    sQueuedPacket(char *Data, size_t Size)
+    sQueuedPacket(char* Data, size_t Size)
       : data(Data)
       , size(Size)
     {
     }
-    char *data;
+    char* data;
     size_t size;
   };
 
   typedef std::vector<sQueuedPacket> Q;
 
-  struct sInputBuffer
-  {
-    char *data;
-    size_t size;
-    size_t capacity;
-  };
-
   OSCParser m_Parser;
   Q m_Q;
-  EosLog *m_pLog;
-  sQueuedPacket m_SendPacket;
-  sInputBuffer m_InputBuffer;
+  EosLog* m_pLog;
+  OSCStream m_RecvStream;
+  std::string m_LogPrefix;
 
-  virtual bool SendPacket(EosTcp &tcp, char *data, size_t size);
+  virtual bool SendPacket(EosTcp& tcp, char* data, size_t size);
 };
 
 ////////////////////////////////////////////////////////////////////////////////

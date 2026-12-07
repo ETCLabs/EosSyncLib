@@ -54,10 +54,10 @@ public:
   virtual bool GetDirty() const { return m_Dirty; }
   virtual void SetDirty() { m_Dirty = true; }
   virtual void ClearDirty() { m_Dirty = false; }
-  virtual const time_t &GetTimestamp() const { return m_Timestamp; }
-  virtual void SetTimeStamp(const time_t &timestamp) { m_Timestamp = timestamp; }
+  virtual const time_t& GetTimestamp() const { return m_Timestamp; }
+  virtual void SetTimeStamp(const time_t& timestamp) { m_Timestamp = timestamp; }
   virtual void ResetTimestamp();
-  virtual void UpdateFromChild(const EosSyncStatus &childStatus);
+  virtual void UpdateFromChild(const EosSyncStatus& childStatus);
 
 private:
   EnumSyncStatus m_Value;
@@ -112,8 +112,8 @@ public:
       , decimal(Decimal)
     {
     }
-    bool operator==(const sDecimalNumber &other) const;
-    bool operator<(const sDecimalNumber &other) const;
+    bool operator==(const sDecimalNumber& other) const;
+    bool operator<(const sDecimalNumber& other) const;
     int whole;
     int decimal;
   };
@@ -124,13 +124,13 @@ public:
       : part(0)
     {
     }
-    sTargetKey(const sDecimalNumber &Num, int Part)
+    sTargetKey(const sDecimalNumber& Num, int Part)
       : num(Num)
       , part(Part)
     {
     }
-    bool operator==(const sTargetKey &other) const;
-    bool operator<(const sTargetKey &other) const;
+    bool operator==(const sTargetKey& other) const;
+    bool operator<(const sTargetKey& other) const;
     bool valid() const { return ((num.whole >= 1) || (num.whole >= 0 && num.decimal > 0)); }
     sDecimalNumber num;
     int part;
@@ -175,22 +175,22 @@ public:
 
   EosTarget(EnumEosTargetType type);
   virtual void Clear();
-  virtual const EosSyncStatus &GetStatus() const { return m_Status; }
-  virtual void Recv(EosLog &log, EosOsc::sCommand &command, const sPathData &pathData);
-  virtual const PROP_GROUPS &GetPropGroups() const { return m_PropGroups; }
+  virtual const EosSyncStatus& GetStatus() const { return m_Status; }
+  virtual void Recv(EosLog& log, EosOsc::sCommand& command, const sPathData& pathData);
+  virtual const PROP_GROUPS& GetPropGroups() const { return m_PropGroups; }
   virtual void ClearDirty();
 
-  static const char *GetNameForTargetType(EnumEosTargetType type);
-  static void InitializePropGroupsForTargetType(EnumEosTargetType type, PROP_GROUPS &propGroups);
-  static bool ExtractPathData(const std::string &path, size_t offset, sPathData &pathData);
-  static bool GetNumberFromString(const std::string &str, sDecimalNumber &num);
-  static void GetStringFromNumber(const sDecimalNumber &num, std::string &str);
+  static const char* GetNameForTargetType(EnumEosTargetType type);
+  static void InitializePropGroupsForTargetType(EnumEosTargetType type, PROP_GROUPS& propGroups);
+  static bool ExtractPathData(const std::string& path, size_t offset, sPathData& pathData);
+  static bool GetNumberFromString(const std::string& str, sDecimalNumber& num);
+  static void GetStringFromNumber(const sDecimalNumber& num, std::string& str);
 
 private:
   EosSyncStatus m_Status;
   PROP_GROUPS m_PropGroups;
 
-  EosTarget &operator=(const EosTarget &) { return *this; }  // not allowed
+  EosTarget& operator=(const EosTarget&) { return *this; }  // not allowed
 };
 
 ////////////////////////////////////////////////////////////////////////////////
@@ -209,7 +209,7 @@ public:
     bool complete;
   };
 
-  typedef std::map<int, EosTarget *> PARTS;
+  typedef std::map<int, EosTarget*> PARTS;
 
   struct sParts
   {
@@ -222,22 +222,22 @@ public:
   };
 
   typedef std::map<EosTarget::sDecimalNumber, sParts> TARGETS;
-  typedef std::map<std::string, EosTarget *> UID_LOOKUP;
+  typedef std::map<std::string, EosTarget*> UID_LOOKUP;
 
   EosTargetList(EosTarget::EnumEosTargetType type, int listId);
   virtual ~EosTargetList();
   virtual void Clear();
   virtual EosTarget::EnumEosTargetType GetType() const { return m_Type; }
   virtual int GetListId() const { return m_ListId; }
-  virtual const EosSyncStatus &GetStatus() const { return m_Status; }
-  virtual void Tick(EosTcp &tcp, EosOsc &osc);
-  virtual void Recv(EosTcp &tcp, EosOsc &osc, EosLog &log, EosOsc::sCommand &command);
-  virtual void Notify(EosLog &log, EosOsc::sCommand &command);
+  virtual const EosSyncStatus& GetStatus() const { return m_Status; }
+  virtual void Tick(EosTcp& tcp, EosOsc& osc);
+  virtual void Recv(EosTcp& tcp, EosOsc& osc, EosLog& log, EosOsc::sCommand& command);
+  virtual void Notify(EosLog& log, EosOsc::sCommand& command);
   virtual void ClearDirty();
-  virtual const TARGETS &GetTargets() const { return m_Targets; }
-  virtual const UID_LOOKUP &GetUIDLookup() const { return m_UIDLookup; }
+  virtual const TARGETS& GetTargets() const { return m_Targets; }
+  virtual const UID_LOOKUP& GetUIDLookup() const { return m_UIDLookup; }
   virtual size_t GetNumTargets() const { return m_NumTargets; }
-  virtual const sInitialSyncInfo &GetInitialSync() const { return m_InitialSync; }
+  virtual const sInitialSyncInfo& GetInitialSync() const { return m_InitialSync; }
   virtual void InitializeAsDummy();
 
   static const EosTargetList sm_InvalidTargetList;
@@ -252,10 +252,10 @@ private:
   EosSyncStatus m_StatusInternal;  // used for getting target count only
   sInitialSyncInfo m_InitialSync;
 
-  virtual void DeleteTarget(EosTarget *target);
-  virtual void ProcessReceviedTarget(EosLog &log, EosOsc::sCommand &command, const EosTarget::sPathData &pathData);
+  virtual void DeleteTarget(EosTarget* target);
+  virtual void ProcessReceviedTarget(EosLog& log, EosOsc::sCommand& command, const EosTarget::sPathData& pathData);
 
-  EosTargetList &operator=(const EosTargetList &) { return *this; }  // not allowed
+  EosTargetList& operator=(const EosTargetList&) { return *this; }  // not allowed
 };
 
 ////////////////////////////////////////////////////////////////////////////////
@@ -263,19 +263,19 @@ private:
 class EosSyncData
 {
 public:
-  typedef std::map<int, EosTargetList *> TARGETLIST_DATA;
+  typedef std::map<int, EosTargetList*> TARGETLIST_DATA;
   typedef std::map<EosTarget::EnumEosTargetType, TARGETLIST_DATA> SHOW_DATA;
 
   EosSyncData();
   virtual ~EosSyncData();
 
   virtual void Clear();
-  virtual void Tick(EosTcp &tcp, EosOsc &osc, EosLog &log);
-  virtual const EosSyncStatus &GetStatus() const { return m_Status; }
-  virtual const SHOW_DATA &GetShowData() const { return m_ShowData; }
-  virtual const EosTargetList *GetTargetList(EosTarget::EnumEosTargetType type, int listId) const;
+  virtual void Tick(EosTcp& tcp, EosOsc& osc, EosLog& log);
+  virtual const EosSyncStatus& GetStatus() const { return m_Status; }
+  virtual const SHOW_DATA& GetShowData() const { return m_ShowData; }
+  virtual const EosTargetList* GetTargetList(EosTarget::EnumEosTargetType type, int listId) const;
   virtual void ClearDirty();
-  virtual void SetSubscribedTypes(const EosTarget::TYPE_LIST &list);
+  virtual void SetSubscribedTypes(const EosTarget::TYPE_LIST& list);
 
 private:
   EosSyncStatus m_Status;
@@ -283,10 +283,10 @@ private:
   EosTarget::TYPE_LIST m_Types;
 
   virtual void Initialize();
-  virtual void TickRunning(EosTcp &tcp, EosOsc &osc, EosLog &log);
-  virtual void Recv(EosTcp &tcp, EosOsc &osc, EosLog &log);
-  virtual void RecvCmd(EosTcp &tcp, EosOsc &osc, EosLog &log, EosOsc::sCommand &command);
-  virtual void OnTargeListInitialSyncComplete(EosTargetList &targetList);
+  virtual void TickRunning(EosTcp& tcp, EosOsc& osc, EosLog& log);
+  virtual void Recv(EosTcp& tcp, EosOsc& osc, EosLog& log);
+  virtual void RecvCmd(EosTcp& tcp, EosOsc& osc, EosLog& log, EosOsc::sCommand& command);
+  virtual void OnTargeListInitialSyncComplete(EosTargetList& targetList);
   virtual void RemoveOrphanedCues();
 };
 
@@ -305,40 +305,40 @@ public:
   EosSyncLib();
   virtual ~EosSyncLib();
 
-  virtual bool Initialize(const char *ip, unsigned short port, const EosTarget::TYPE_LIST *list = nullptr);
+  virtual bool Initialize(const char* ip, unsigned short port, const EosTarget::TYPE_LIST* list = nullptr);
   virtual void Shutdown();
   virtual void Tick();
   virtual bool IsRunning() const;
   virtual bool IsConnected() const;
   virtual bool IsSynchronized() const;
   virtual bool IsConnectedAndSynchronized() const { return (IsConnected() && IsSynchronized()); }
-  virtual EosLog &GetLog() { return m_Log; }
-  virtual const EosSyncData &GetData() const { return m_Data; }
+  virtual EosLog& GetLog() { return m_Log; }
+  virtual const EosSyncData& GetData() const { return m_Data; }
   virtual void ClearDirty() { m_Data.ClearDirty(); }
-  virtual bool Send(OSCPacketWriter &packet, bool immediate);
+  virtual bool Send(OSCPacketWriter& packet, bool immediate);
 
   // convenience
-  virtual const EosTargetList &GetPatch() const;
-  virtual const EosTargetList &GetCueList() const;
-  virtual const EosTargetList &GetCue(int listId) const;
-  virtual const EosTargetList &GetGroups() const;
-  virtual const EosTargetList &GetMacros() const;
-  virtual const EosTargetList &GetSubs() const;
-  virtual const EosTargetList &GetPresets() const;
-  virtual const EosTargetList &GetIntensityPalettes() const;
-  virtual const EosTargetList &GetFocusPalettes() const;
-  virtual const EosTargetList &GetColorPalettes() const;
-  virtual const EosTargetList &GetBeamPalettes() const;
-  virtual const EosTargetList &GetCurves() const;
-  virtual const EosTargetList &GetEffects() const;
-  virtual const EosTargetList &GetSnapshots() const;
-  virtual const EosTargetList &GetPixelMaps() const;
-  virtual const EosTargetList &GetMagicSheets() const;
+  virtual const EosTargetList& GetPatch() const;
+  virtual const EosTargetList& GetCueList() const;
+  virtual const EosTargetList& GetCue(int listId) const;
+  virtual const EosTargetList& GetGroups() const;
+  virtual const EosTargetList& GetMacros() const;
+  virtual const EosTargetList& GetSubs() const;
+  virtual const EosTargetList& GetPresets() const;
+  virtual const EosTargetList& GetIntensityPalettes() const;
+  virtual const EosTargetList& GetFocusPalettes() const;
+  virtual const EosTargetList& GetColorPalettes() const;
+  virtual const EosTargetList& GetBeamPalettes() const;
+  virtual const EosTargetList& GetCurves() const;
+  virtual const EosTargetList& GetEffects() const;
+  virtual const EosTargetList& GetSnapshots() const;
+  virtual const EosTargetList& GetPixelMaps() const;
+  virtual const EosTargetList& GetMagicSheets() const;
 
 protected:
   EosLog m_Log;
-  EosTcp *m_Tcp;
-  EosOsc *m_Osc;
+  EosTcp* m_Tcp;
+  EosOsc* m_Osc;
   EosSyncData m_Data;
 };
 

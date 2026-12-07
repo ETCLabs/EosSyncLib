@@ -55,8 +55,8 @@
 class OSCParserClient
 {
 public:
-  virtual void OSCParserClient_Log(const std::string &message) = 0;
-  virtual void OSCParserClient_Send(const char *buf, size_t size) = 0;
+  virtual void OSCParserClient_Log(const std::string& message) = 0;
+  virtual void OSCParserClient_Send(const char* buf, size_t size) = 0;
 };
 
 ////////////////////////////////////////////////////////////////////////////////
@@ -86,24 +86,24 @@ public:
 
   virtual void Clear();
   virtual void Reset();
-  virtual bool Add(const char *buf, size_t size);
-  virtual char *GetNextFrame(size_t &size);
-  virtual char *CreateFrame(const char *buf, size_t &size) const;
+  virtual bool Add(const char* buf, size_t size);
+  virtual char* GetNextFrame(size_t& size);
+  virtual char* CreateFrame(const char* buf, size_t& size) const;
   virtual size_t GetSize() const { return m_Size; }
   virtual size_t GetCapacity() const { return m_Capacity; }
 
-  static char *CreateFrame(EnumFrameMode frameMode, const char *buf, size_t &size);
-  static char *CreateFrame_Mode_1_0(const char *buf, size_t &size);
-  static char *CreateFrame_Mode_1_1(const char *buf, size_t &size);
+  static char* CreateFrame(EnumFrameMode frameMode, const char* buf, size_t& size);
+  static char* CreateFrame_Mode_1_0(const char* buf, size_t& size);
+  static char* CreateFrame_Mode_1_1(const char* buf, size_t& size);
 
 protected:
   EnumFrameMode m_FrameMode;
-  char *m_Buf;
+  char* m_Buf;
   size_t m_Capacity;
   size_t m_Size;
 
-  virtual char *GetNextFrame_Mode_1_0(size_t &size);
-  virtual char *GetNextFrame_Mode_1_1(size_t &size);
+  virtual char* GetNextFrame_Mode_1_0(size_t& size);
+  virtual char* GetNextFrame_Mode_1_1(size_t& size);
   virtual void Chop(size_t size);
 };
 
@@ -147,43 +147,43 @@ public:
 
   OSCArgument();
 
-  bool Init(EnumArgumentTypes type, char *buf, size_t size);
+  bool Init(EnumArgumentTypes type, char* buf, size_t size);
   EnumArgumentTypes GetType() const { return m_Type; }
-  const char *GetRaw() const { return m_pBuf; }
+  const char* GetRaw() const { return m_pBuf; }
   size_t GetSize() const { return m_Size; }
-  bool GetFloat(float &f) const;
-  bool GetDouble(double &d) const;
-  bool GetInt(int &n) const;
-  bool GetUInt(unsigned int &n) const;
-  bool GetInt64(int64_t &n) const;
-  bool GetUInt64(uint64_t &n) const;
-  bool GetRGBA(sRGBA &rgba) const;
-  bool GetString(std::string &str) const;
-  bool GetBool(bool &b) const;
+  bool GetFloat(float& f) const;
+  bool GetDouble(double& d) const;
+  bool GetInt(int& n) const;
+  bool GetUInt(unsigned int& n) const;
+  bool GetInt64(int64_t& n) const;
+  bool GetUInt64(uint64_t& n) const;
+  bool GetRGBA(sRGBA& rgba) const;
+  bool GetString(std::string& str) const;
+  bool GetBool(bool& b) const;
 
-  static OSCArgument *GetArgs(char *buf, size_t size, size_t &count);
+  static OSCArgument* GetArgs(char* buf, size_t size, size_t& count);
   static EnumArgumentTypes GetArgumentTypeFromChar(char c);
   static char GetCharFromArgumentType(EnumArgumentTypes type);
-  static char *Get32BitAligned(char *start, char *p);
+  static char* Get32BitAligned(char* start, char* p);
   static size_t Get32BitAlignedSize(size_t size);
-  static void Swap16(void *buf);
-  static void Swap32(void *buf);
-  static void Swap64(void *buf);
-  static const char *GetSafeString(const char *buf, size_t size);
-  static bool IsIntString(const char *buf);
-  static bool IsFloatString(const char *buf);
-  static int16_t GetInt16FromBuf(const char *buf);
-  static uint16_t GetUInt16FromBuf(const char *buf);
-  static int32_t GetInt32FromBuf(const char *buf);
-  static uint32_t GetUInt32FromBuf(const char *buf);
-  static int64_t GetInt64FromBuf(const char *buf);
-  static uint64_t GetUInt64FromBuf(const char *buf);
-  static float GetFloat32FromBuf(const char *buf);
-  static double GetFloat64FromBuf(const char *buf);
+  static void Swap16(void* buf);
+  static void Swap32(void* buf);
+  static void Swap64(void* buf);
+  static const char* GetSafeString(const char* buf, size_t size);
+  static bool IsIntString(const char* buf);
+  static bool IsFloatString(const char* buf);
+  static int16_t GetInt16FromBuf(const char* buf);
+  static uint16_t GetUInt16FromBuf(const char* buf);
+  static int32_t GetInt32FromBuf(const char* buf);
+  static uint32_t GetUInt32FromBuf(const char* buf);
+  static int64_t GetInt64FromBuf(const char* buf);
+  static uint64_t GetUInt64FromBuf(const char* buf);
+  static float GetFloat32FromBuf(const char* buf);
+  static double GetFloat64FromBuf(const char* buf);
 
 protected:
   EnumArgumentTypes m_Type;
-  const char *m_pBuf;
+  const char* m_pBuf;
   size_t m_Size;
 };
 
@@ -194,7 +194,7 @@ class OSCPacketElement
 public:
   virtual ~OSCPacketElement() {}
   virtual size_t ComputeSize() const = 0;
-  virtual bool Write(char *buf, size_t size) const = 0;
+  virtual bool Write(char* buf, size_t size) const = 0;
 };
 
 ////////////////////////////////////////////////////////////////////////////////
@@ -203,14 +203,14 @@ class OSCPacketWriter : public OSCPacketElement
 {
 public:
   OSCPacketWriter();
-  OSCPacketWriter(const std::string &path);
+  OSCPacketWriter(const std::string& path);
   virtual ~OSCPacketWriter();
 
   virtual size_t ComputeSize() const;
-  virtual bool Write(char *buf, size_t size) const;
-  virtual char *Create(size_t &size) const;
-  virtual const std::string &GetPath() const { return m_Path; }
-  virtual void SetPath(const std::string &path) { m_Path = path; }
+  virtual bool Write(char* buf, size_t size) const;
+  virtual char* Create(size_t& size) const;
+  virtual const std::string& GetPath() const { return m_Path; }
+  virtual void SetPath(const std::string& path) { m_Path = path; }
   virtual bool empty() const { return m_Q.empty(); }
   virtual size_t size() const { return m_Q.size(); }
 
@@ -218,42 +218,42 @@ public:
   virtual void AddChar(char c);
   virtual void AddInt32(int32_t n);
   virtual void AddUInt32(uint32_t n);
-  virtual void AddInt64(const int64_t &n);
-  virtual void AddUInt64(const uint64_t &n);
+  virtual void AddInt64(const int64_t& n);
+  virtual void AddUInt64(const uint64_t& n);
   virtual void AddFloat32(float f);
-  virtual void AddFloat64(const double &d);
-  virtual void AddRGBA(const OSCArgument::sRGBA &rgba);
-  virtual void AddString(const std::string &str);
-  virtual void AddBlob(const char *data, size_t size);
+  virtual void AddFloat64(const double& d);
+  virtual void AddRGBA(const OSCArgument::sRGBA& rgba);
+  virtual void AddString(const std::string& str);
+  virtual void AddBlob(const char* data, size_t size);
   virtual void AddTrue();
   virtual void AddFalse();
   virtual void AddNull();
   virtual void AddInfinity();
   virtual void AddMidi(int32_t n);
-  virtual void AddTime(const int64_t &n);
-  virtual void AddOSCArg(const OSCArgument &arg);
-  virtual void AddOSCArgList(const OSCArgument *args, size_t count);
+  virtual void AddTime(const int64_t& n);
+  virtual void AddOSCArg(const OSCArgument& arg);
+  virtual void AddOSCArgList(const OSCArgument* args, size_t count);
 
   // must be in the following format
   // /x/y/z=1.0,2.0
-  static OSCPacketWriter *CreatePacketWriterForString(const char *str);
-  static OSCPacketWriter *CreatePacketWriterForString(const char *str, size_t size);
-  static char *CreateForString(const char *str, size_t &outSize);
-  static char *CreateForString(const char *str, size_t strSize, size_t &outSize);
+  static OSCPacketWriter* CreatePacketWriterForString(const char* str);
+  static OSCPacketWriter* CreatePacketWriterForString(const char* str, size_t size);
+  static char* CreateForString(const char* str, size_t& outSize);
+  static char* CreateForString(const char* str, size_t strSize, size_t& outSize);
 
   // split into "list" form
-  static OSCPacketWriter **CreateList(const OSCPacketWriter &packet, size_t &count);
-  static OSCPacketWriter **CreateList(const OSCPacketWriter &packet, size_t maxPacketBytes, size_t &count);
+  static OSCPacketWriter** CreateList(const OSCPacketWriter& packet, size_t& count);
+  static OSCPacketWriter** CreateList(const OSCPacketWriter& packet, size_t maxPacketBytes, size_t& count);
 
 private:
   // not allowed
-  OSCPacketWriter(const OSCPacketWriter &) {}
-  OSCPacketWriter &operator=(const OSCPacketWriter &) { return *this; }
+  OSCPacketWriter(const OSCPacketWriter&) {}
+  OSCPacketWriter& operator=(const OSCPacketWriter&) { return *this; }
 
 protected:
   union uArgData
   {
-    char *binaryData;
+    char* binaryData;
     int32_t int32Data;
     int64_t int64Data;
     float float32Data;
@@ -263,24 +263,24 @@ protected:
   struct sArgInfo
   {
     sArgInfo();
-    sArgInfo(const sArgInfo &other);
+    sArgInfo(const sArgInfo& other);
     ~sArgInfo();
-    sArgInfo &operator=(const sArgInfo &other);
+    sArgInfo& operator=(const sArgInfo& other);
     void clear();
     OSCArgument::EnumArgumentTypes type;
     uArgData data;
     size_t size;
   };
 
-  typedef std::deque<sArgInfo *> ARG_Q;
+  typedef std::deque<sArgInfo*> ARG_Q;
 
   std::string m_Path;
   ARG_Q m_Q;
 
-  virtual void SetString(sArgInfo &info, const std::string &str) const;
-  virtual void WriteArg(char *buf, const sArgInfo &info) const;
+  virtual void SetString(sArgInfo& info, const std::string& str) const;
+  virtual void WriteArg(char* buf, const sArgInfo& info) const;
 
-  static void MakeListPath(size_t index, size_t total, std::string &path);
+  static void MakeListPath(size_t index, size_t total, std::string& path);
 };
 
 ////////////////////////////////////////////////////////////////////////////////
@@ -292,17 +292,17 @@ public:
   virtual ~OSCBundleWriter();
 
   virtual size_t ComputeSize() const;
-  virtual bool Write(char *buf, size_t size) const;
-  virtual char *Create(size_t &size) const;
-  virtual void AddPacket(OSCPacketElement *packet);
+  virtual bool Write(char* buf, size_t size) const;
+  virtual char* Create(size_t& size) const;
+  virtual void AddPacket(OSCPacketElement* packet);
 
 private:
   // not allowed
-  OSCBundleWriter(const OSCBundleWriter &) {}
-  OSCBundleWriter &operator=(const OSCBundleWriter &) { return *this; }
+  OSCBundleWriter(const OSCBundleWriter&) {}
+  OSCBundleWriter& operator=(const OSCBundleWriter&) { return *this; }
 
 protected:
-  typedef std::deque<OSCPacketElement *> PACKET_Q;
+  typedef std::deque<OSCPacketElement*> PACKET_Q;
 
   PACKET_Q m_Q;
 };
@@ -316,23 +316,23 @@ public:
   virtual ~OSCMethod();
 
   virtual void Clear();
-  virtual void AddMethod(const char *path, OSCMethod *method);
-  virtual bool ProcessPacket(OSCParserClient &client, char *buf, size_t size);
-  virtual bool PrintPacket(OSCParserClient &client, char *buf, size_t size);
-  virtual void Print(OSCParserClient &client) const;
+  virtual void AddMethod(const char* path, OSCMethod* method);
+  virtual bool ProcessPacket(OSCParserClient& client, char* buf, size_t size);
+  virtual bool PrintPacket(OSCParserClient& client, char* buf, size_t size);
+  virtual void Print(OSCParserClient& client) const;
 
 private:
   // not allowed
-  OSCMethod(const OSCMethod &) {}
-  OSCMethod &operator=(const OSCMethod &) { return *this; }
+  OSCMethod(const OSCMethod&) {}
+  OSCMethod& operator=(const OSCMethod&) { return *this; }
 
 protected:
-  typedef std::map<std::string, OSCMethod *> METHOD_TABLE;
+  typedef std::map<std::string, OSCMethod*> METHOD_TABLE;
 
   METHOD_TABLE m_MethodTable;
 
-  virtual bool ExecuteMethod(OSCParserClient &client, bool last, char *buf, size_t size);
-  virtual void PrintPrivate(OSCParserClient &client, unsigned int depth) const;
+  virtual bool ExecuteMethod(OSCParserClient& client, bool last, char* buf, size_t size);
+  virtual void PrintPrivate(OSCParserClient& client, unsigned int depth) const;
 };
 
 ////////////////////////////////////////////////////////////////////////////////
@@ -343,22 +343,22 @@ public:
   OSCParser();
   virtual ~OSCParser();
 
-  virtual OSCMethod *GetRoot() { return m_Root; }
-  virtual const OSCMethod *GetRootConst() const { return m_Root; }
-  virtual void SetRoot(OSCMethod *root);
-  virtual bool ProcessPacket(OSCParserClient &client, char *buf, size_t size);
-  virtual bool PrintPacket(OSCParserClient &client, const char *buf, size_t size);
+  virtual OSCMethod* GetRoot() { return m_Root; }
+  virtual const OSCMethod* GetRootConst() const { return m_Root; }
+  virtual void SetRoot(OSCMethod* root);
+  virtual bool ProcessPacket(OSCParserClient& client, char* buf, size_t size);
+  virtual bool PrintPacket(OSCParserClient& client, const char* buf, size_t size);
 
-  static bool IsOSCPacket(const char *buf, size_t size);
+  static bool IsOSCPacket(const char* buf, size_t size);
 
   static const char OSC_BUNDLE_PREFIX[];
   static const char OSC_LIST_TAG[];
 
 protected:
-  OSCMethod *m_Root;
+  OSCMethod* m_Root;
 
-  virtual bool ProcessBundle(OSCParserClient &client, char *buf, size_t size, bool print);
-  virtual bool ProcessPacketPrivate(OSCParserClient &client, char *buf, size_t size, bool print);
+  virtual bool ProcessBundle(OSCParserClient& client, char* buf, size_t size, bool print);
+  virtual bool ProcessPacketPrivate(OSCParserClient& client, char* buf, size_t size, bool print);
 };
 
 ////////////////////////////////////////////////////////////////////////////////

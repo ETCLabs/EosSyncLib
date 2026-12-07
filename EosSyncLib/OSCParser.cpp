@@ -95,7 +95,7 @@ void OSCStream::Reset()
 
 ////////////////////////////////////////////////////////////////////////////////
 
-bool OSCStream::Add(const char *buf, size_t size)
+bool OSCStream::Add(const char* buf, size_t size)
 {
   if (buf && size != 0)
   {
@@ -113,7 +113,7 @@ bool OSCStream::Add(const char *buf, size_t size)
           return false;
         }
 
-        char *temp = m_Buf;
+        char* temp = m_Buf;
         m_Buf = new char[m_Capacity];
         if (m_Size != 0)
           memcpy(m_Buf, temp, m_Size);
@@ -142,7 +142,7 @@ bool OSCStream::Add(const char *buf, size_t size)
 
 ////////////////////////////////////////////////////////////////////////////////
 
-char *OSCStream::GetNextFrame(size_t &size)
+char* OSCStream::GetNextFrame(size_t& size)
 {
   switch (m_FrameMode)
   {
@@ -156,7 +156,7 @@ char *OSCStream::GetNextFrame(size_t &size)
 
 ////////////////////////////////////////////////////////////////////////////////
 
-char *OSCStream::GetNextFrame_Mode_1_0(size_t &size)
+char* OSCStream::GetNextFrame_Mode_1_0(size_t& size)
 {
   int32_t packetSizeHeader = 0;
   if (m_Buf && m_Size >= sizeof(packetSizeHeader))
@@ -170,7 +170,7 @@ char *OSCStream::GetNextFrame_Mode_1_0(size_t &size)
       {
         if ((m_Size - sizeof(packetSizeHeader)) >= size)
         {
-          char *frame = new char[size];
+          char* frame = new char[size];
           memcpy(frame, &m_Buf[sizeof(packetSizeHeader)], size);
           Chop(size + sizeof(packetSizeHeader));
           return frame;
@@ -186,7 +186,7 @@ char *OSCStream::GetNextFrame_Mode_1_0(size_t &size)
 
 ////////////////////////////////////////////////////////////////////////////////
 
-char *OSCStream::GetNextFrame_Mode_1_1(size_t &size)
+char* OSCStream::GetNextFrame_Mode_1_1(size_t& size)
 {
   if (m_Buf && m_Size != 0)
   {
@@ -204,7 +204,7 @@ char *OSCStream::GetNextFrame_Mode_1_1(size_t &size)
               size++;
           }
 
-          char *frame = 0;
+          char* frame = 0;
 
           if (size != 0)
           {
@@ -257,14 +257,14 @@ void OSCStream::Chop(size_t size)
 
 ////////////////////////////////////////////////////////////////////////////////
 
-char *OSCStream::CreateFrame(const char *buf, size_t &size) const
+char* OSCStream::CreateFrame(const char* buf, size_t& size) const
 {
   return CreateFrame(m_FrameMode, buf, size);
 }
 
 ////////////////////////////////////////////////////////////////////////////////
 
-char *OSCStream::CreateFrame(EnumFrameMode frameMode, const char *buf, size_t &size)
+char* OSCStream::CreateFrame(EnumFrameMode frameMode, const char* buf, size_t& size)
 {
   switch (frameMode)
   {
@@ -278,13 +278,13 @@ char *OSCStream::CreateFrame(EnumFrameMode frameMode, const char *buf, size_t &s
 
 ////////////////////////////////////////////////////////////////////////////////
 
-char *OSCStream::CreateFrame_Mode_1_0(const char *buf, size_t &size)
+char* OSCStream::CreateFrame_Mode_1_0(const char* buf, size_t& size)
 {
   if (buf && size != 0 && size <= MAX_FRAME_SIZE)
   {
     int32_t packetSizeHeader = static_cast<int32_t>(size);
     size += sizeof(packetSizeHeader);
-    char *frame = new char[size];
+    char* frame = new char[size];
     memcpy(frame, &packetSizeHeader, sizeof(packetSizeHeader));
     OSCArgument::Swap32(frame);
     memcpy(&frame[sizeof(packetSizeHeader)], buf, packetSizeHeader);
@@ -296,7 +296,7 @@ char *OSCStream::CreateFrame_Mode_1_0(const char *buf, size_t &size)
 
 ////////////////////////////////////////////////////////////////////////////////
 
-char *OSCStream::CreateFrame_Mode_1_1(const char *buf, size_t &size)
+char* OSCStream::CreateFrame_Mode_1_1(const char* buf, size_t& size)
 {
   if (buf && size != 0 && size <= MAX_FRAME_SIZE)
   {
@@ -310,7 +310,7 @@ char *OSCStream::CreateFrame_Mode_1_1(const char *buf, size_t &size)
 
     bool hasReplacements = (encodedSize > size);
 
-    char *encoded = new char[encodedSize + 2];
+    char* encoded = new char[encodedSize + 2];
 
     encodedSize = 0;
     encoded[encodedSize++] = SLIP_CHAR(SLIP_END);
@@ -377,7 +377,7 @@ OSCArgument::OSCArgument()
 
 ////////////////////////////////////////////////////////////////////////////////
 
-bool OSCArgument::Init(EnumArgumentTypes type, char *buf, size_t size)
+bool OSCArgument::Init(EnumArgumentTypes type, char* buf, size_t size)
 {
   m_Type = type;
   m_pBuf = buf;
@@ -424,8 +424,8 @@ bool OSCArgument::Init(EnumArgumentTypes type, char *buf, size_t size)
       if (size >= 4)
       {
         // find null terminator
-        char *bufEnd = &buf[size - 1];
-        char *p = buf;
+        char* bufEnd = &buf[size - 1];
+        char* p = buf;
         do
         {
           if (*p++ == 0)
@@ -466,7 +466,7 @@ bool OSCArgument::Init(EnumArgumentTypes type, char *buf, size_t size)
 
 ////////////////////////////////////////////////////////////////////////////////
 
-bool OSCArgument::GetFloat(float &f) const
+bool OSCArgument::GetFloat(float& f) const
 {
   switch (m_Type)
   {
@@ -505,7 +505,7 @@ bool OSCArgument::GetFloat(float &f) const
 
 ////////////////////////////////////////////////////////////////////////////////
 
-bool OSCArgument::GetDouble(double &d) const
+bool OSCArgument::GetDouble(double& d) const
 {
   switch (m_Type)
   {
@@ -544,7 +544,7 @@ bool OSCArgument::GetDouble(double &d) const
 
 ////////////////////////////////////////////////////////////////////////////////
 
-bool OSCArgument::GetInt(int &n) const
+bool OSCArgument::GetInt(int& n) const
 {
   switch (m_Type)
   {
@@ -591,7 +591,7 @@ bool OSCArgument::GetInt(int &n) const
 
 ////////////////////////////////////////////////////////////////////////////////
 
-bool OSCArgument::GetUInt(unsigned int &n) const
+bool OSCArgument::GetUInt(unsigned int& n) const
 {
   switch (m_Type)
   {
@@ -638,7 +638,7 @@ bool OSCArgument::GetUInt(unsigned int &n) const
 
 ////////////////////////////////////////////////////////////////////////////////
 
-bool OSCArgument::GetInt64(int64_t &n) const
+bool OSCArgument::GetInt64(int64_t& n) const
 {
   switch (m_Type)
   {
@@ -685,7 +685,7 @@ bool OSCArgument::GetInt64(int64_t &n) const
 
 ////////////////////////////////////////////////////////////////////////////////
 
-bool OSCArgument::GetUInt64(uint64_t &n) const
+bool OSCArgument::GetUInt64(uint64_t& n) const
 {
   switch (m_Type)
   {
@@ -732,7 +732,7 @@ bool OSCArgument::GetUInt64(uint64_t &n) const
 
 ////////////////////////////////////////////////////////////////////////////////
 
-bool OSCArgument::GetRGBA(sRGBA &rgba) const
+bool OSCArgument::GetRGBA(sRGBA& rgba) const
 {
   unsigned int n;
   if (GetUInt(n))
@@ -746,7 +746,7 @@ bool OSCArgument::GetRGBA(sRGBA &rgba) const
 
 ////////////////////////////////////////////////////////////////////////////////
 
-bool OSCArgument::GetString(std::string &str) const
+bool OSCArgument::GetString(std::string& str) const
 {
   switch (m_Type)
   {
@@ -771,9 +771,9 @@ bool OSCArgument::GetString(std::string &str) const
       {
         char buf[33];
 #ifdef __MINGW32__
-        const char *formatStr = "%I64d";
+        const char* formatStr = "%I64d";
 #else
-        const char *formatStr = "%lld";
+        const char* formatStr = "%lld";
 #endif
         snprintf(buf, sizeof(buf), formatStr, n);
         str = buf;
@@ -838,7 +838,7 @@ bool OSCArgument::GetString(std::string &str) const
 
 ////////////////////////////////////////////////////////////////////////////////
 
-bool OSCArgument::GetBool(bool &b) const
+bool OSCArgument::GetBool(bool& b) const
 {
   switch (m_Type)
   {
@@ -891,19 +891,19 @@ bool OSCArgument::GetBool(bool &b) const
 
 ////////////////////////////////////////////////////////////////////////////////
 
-OSCArgument *OSCArgument::GetArgs(char *buf, size_t size, size_t &count)
+OSCArgument* OSCArgument::GetArgs(char* buf, size_t size, size_t& count)
 {
   size_t requestedCount = count;
 
-  OSCArgument *args = 0;
+  OSCArgument* args = 0;
   count = 0;
 
   if (requestedCount != 0 && buf && size != 0)
   {
-    const char *bufEnd = &buf[size - 1];
+    const char* bufEnd = &buf[size - 1];
 
     // skip past OSC address to OSC type tag string that starts with a comma ','
-    char *typeTag = buf;
+    char* typeTag = buf;
     while (typeTag < bufEnd)
     {
       if (*typeTag++ == ',')
@@ -916,7 +916,7 @@ OSCArgument *OSCArgument::GetArgs(char *buf, size_t size, size_t &count)
 
       // find where the binary data starts, after the type tag string null terminator (32-bit aligned)
       size_t argCount = 0;
-      char *binaryData = typeTag;
+      char* binaryData = typeTag;
       do
       {
         if (*binaryData++ == 0)
@@ -1014,7 +1014,7 @@ char OSCArgument::GetCharFromArgumentType(EnumArgumentTypes type)
 
 ////////////////////////////////////////////////////////////////////////////////
 
-char *OSCArgument::Get32BitAligned(char *start, char *p)
+char* OSCArgument::Get32BitAligned(char* start, char* p)
 {
   size_t m = ((p - start) % 4);
   return ((m == 0) ? p : (p + 4 - m));
@@ -1030,10 +1030,10 @@ size_t OSCArgument::Get32BitAlignedSize(size_t size)
 
 ////////////////////////////////////////////////////////////////////////////////
 
-void OSCArgument::Swap16(void *buf)
+void OSCArgument::Swap16(void* buf)
 {
 #ifndef __BIG_ENDIAN__
-  unsigned char *p = reinterpret_cast<unsigned char *>(buf);
+  unsigned char* p = reinterpret_cast<unsigned char*>(buf);
   uint16_t us = (static_cast<uint16_t>(p[1]) | (static_cast<uint16_t>(p[0]) << 8));
   memcpy(buf, &us, sizeof(us));
 #endif
@@ -1041,10 +1041,10 @@ void OSCArgument::Swap16(void *buf)
 
 ////////////////////////////////////////////////////////////////////////////////
 
-void OSCArgument::Swap32(void *buf)
+void OSCArgument::Swap32(void* buf)
 {
 #ifndef __BIG_ENDIAN__
-  unsigned char *p = reinterpret_cast<unsigned char *>(buf);
+  unsigned char* p = reinterpret_cast<unsigned char*>(buf);
   uint32_t ul = (static_cast<uint32_t>(p[3]) | (static_cast<uint32_t>(p[2]) << 8) | (static_cast<uint32_t>(p[1]) << 16) | (static_cast<uint32_t>(p[0]) << 24));
   memcpy(buf, &ul, sizeof(ul));
 #endif
@@ -1052,10 +1052,10 @@ void OSCArgument::Swap32(void *buf)
 
 ////////////////////////////////////////////////////////////////////////////////
 
-void OSCArgument::Swap64(void *buf)
+void OSCArgument::Swap64(void* buf)
 {
 #ifndef __BIG_ENDIAN__
-  unsigned char *p = reinterpret_cast<unsigned char *>(buf);
+  unsigned char* p = reinterpret_cast<unsigned char*>(buf);
   uint64_t ull = (static_cast<uint64_t>(p[7]) | (static_cast<uint64_t>(p[6]) << 8) | (static_cast<uint64_t>(p[5]) << 16) | (static_cast<uint64_t>(p[4]) << 24) | (static_cast<uint64_t>(p[3]) << 32) |
                   (static_cast<uint64_t>(p[2]) << 40) | (static_cast<uint64_t>(p[1]) << 48) | (static_cast<uint64_t>(p[0]) << 56));
   memcpy(buf, &ull, sizeof(ull));
@@ -1064,7 +1064,7 @@ void OSCArgument::Swap64(void *buf)
 
 ////////////////////////////////////////////////////////////////////////////////
 
-const char *OSCArgument::GetSafeString(const char *buf, size_t size)
+const char* OSCArgument::GetSafeString(const char* buf, size_t size)
 {
   if (buf)
   {
@@ -1082,7 +1082,7 @@ const char *OSCArgument::GetSafeString(const char *buf, size_t size)
 
 ////////////////////////////////////////////////////////////////////////////////
 
-bool OSCArgument::IsIntString(const char *buf)
+bool OSCArgument::IsIntString(const char* buf)
 {
   if (buf)
   {
@@ -1131,7 +1131,7 @@ bool OSCArgument::IsIntString(const char *buf)
 
 ////////////////////////////////////////////////////////////////////////////////
 
-bool OSCArgument::IsFloatString(const char *buf)
+bool OSCArgument::IsFloatString(const char* buf)
 {
   if (buf)
   {
@@ -1189,7 +1189,7 @@ bool OSCArgument::IsFloatString(const char *buf)
 
 ////////////////////////////////////////////////////////////////////////////////
 
-int16_t OSCArgument::GetInt16FromBuf(const char *buf)
+int16_t OSCArgument::GetInt16FromBuf(const char* buf)
 {
   int16_t s;
   memcpy(&s, buf, sizeof(s));
@@ -1199,7 +1199,7 @@ int16_t OSCArgument::GetInt16FromBuf(const char *buf)
 
 ////////////////////////////////////////////////////////////////////////////////
 
-uint16_t OSCArgument::GetUInt16FromBuf(const char *buf)
+uint16_t OSCArgument::GetUInt16FromBuf(const char* buf)
 {
   uint16_t us;
   memcpy(&us, buf, sizeof(us));
@@ -1209,7 +1209,7 @@ uint16_t OSCArgument::GetUInt16FromBuf(const char *buf)
 
 ////////////////////////////////////////////////////////////////////////////////
 
-int32_t OSCArgument::GetInt32FromBuf(const char *buf)
+int32_t OSCArgument::GetInt32FromBuf(const char* buf)
 {
   int32_t l;
   memcpy(&l, buf, sizeof(l));
@@ -1219,7 +1219,7 @@ int32_t OSCArgument::GetInt32FromBuf(const char *buf)
 
 ////////////////////////////////////////////////////////////////////////////////
 
-uint32_t OSCArgument::GetUInt32FromBuf(const char *buf)
+uint32_t OSCArgument::GetUInt32FromBuf(const char* buf)
 {
   uint32_t l;
   memcpy(&l, buf, sizeof(l));
@@ -1229,7 +1229,7 @@ uint32_t OSCArgument::GetUInt32FromBuf(const char *buf)
 
 ////////////////////////////////////////////////////////////////////////////////
 
-int64_t OSCArgument::GetInt64FromBuf(const char *buf)
+int64_t OSCArgument::GetInt64FromBuf(const char* buf)
 {
   int64_t ll;
   memcpy(&ll, buf, sizeof(ll));
@@ -1239,7 +1239,7 @@ int64_t OSCArgument::GetInt64FromBuf(const char *buf)
 
 ////////////////////////////////////////////////////////////////////////////////
 
-uint64_t OSCArgument::GetUInt64FromBuf(const char *buf)
+uint64_t OSCArgument::GetUInt64FromBuf(const char* buf)
 {
   uint64_t ll;
   memcpy(&ll, buf, sizeof(ll));
@@ -1249,7 +1249,7 @@ uint64_t OSCArgument::GetUInt64FromBuf(const char *buf)
 
 ////////////////////////////////////////////////////////////////////////////////
 
-float OSCArgument::GetFloat32FromBuf(const char *buf)
+float OSCArgument::GetFloat32FromBuf(const char* buf)
 {
   float f;
   memcpy(&f, buf, sizeof(f));
@@ -1259,7 +1259,7 @@ float OSCArgument::GetFloat32FromBuf(const char *buf)
 
 ////////////////////////////////////////////////////////////////////////////////
 
-double OSCArgument::GetFloat64FromBuf(const char *buf)
+double OSCArgument::GetFloat64FromBuf(const char* buf)
 {
   double d;
   memcpy(&d, buf, sizeof(d));
@@ -1277,7 +1277,7 @@ OSCPacketWriter::sArgInfo::sArgInfo()
 
 ////////////////////////////////////////////////////////////////////////////////
 
-OSCPacketWriter::sArgInfo::sArgInfo(const sArgInfo &other)
+OSCPacketWriter::sArgInfo::sArgInfo(const sArgInfo& other)
   : type(OSCArgument::OSC_TYPE_INVALID)
   , size(0)
 {
@@ -1293,7 +1293,7 @@ OSCPacketWriter::sArgInfo::~sArgInfo()
 
 ////////////////////////////////////////////////////////////////////////////////
 
-OSCPacketWriter::sArgInfo &OSCPacketWriter::sArgInfo::operator=(const sArgInfo &other)
+OSCPacketWriter::sArgInfo& OSCPacketWriter::sArgInfo::operator=(const sArgInfo& other)
 {
   clear();
 
@@ -1349,7 +1349,7 @@ OSCPacketWriter::OSCPacketWriter() {}
 
 ////////////////////////////////////////////////////////////////////////////////
 
-OSCPacketWriter::OSCPacketWriter(const std::string &path)
+OSCPacketWriter::OSCPacketWriter(const std::string& path)
   : m_Path(path)
 {
 }
@@ -1385,7 +1385,7 @@ size_t OSCPacketWriter::ComputeSize() const
 
 ////////////////////////////////////////////////////////////////////////////////
 
-bool OSCPacketWriter::Write(char *buf, size_t size) const
+bool OSCPacketWriter::Write(char* buf, size_t size) const
 {
   if (buf)
   {
@@ -1420,7 +1420,7 @@ bool OSCPacketWriter::Write(char *buf, size_t size) const
         // OSC argument binary data
         for (ARG_Q::const_iterator i = m_Q.begin(); i != m_Q.end(); i++)
         {
-          const sArgInfo *info = *i;
+          const sArgInfo* info = *i;
           if (OSCArgument::GetCharFromArgumentType(info->type) != 0)
           {
             if (size < info->size)
@@ -1442,7 +1442,7 @@ bool OSCPacketWriter::Write(char *buf, size_t size) const
 
 ////////////////////////////////////////////////////////////////////////////////
 
-void OSCPacketWriter::WriteArg(char *buf, const sArgInfo &info) const
+void OSCPacketWriter::WriteArg(char* buf, const sArgInfo& info) const
 {
   switch (info.type)
   {
@@ -1477,9 +1477,9 @@ void OSCPacketWriter::WriteArg(char *buf, const sArgInfo &info) const
 
 ////////////////////////////////////////////////////////////////////////////////
 
-char *OSCPacketWriter::Create(size_t &size) const
+char* OSCPacketWriter::Create(size_t& size) const
 {
-  char *buf = 0;
+  char* buf = 0;
 
   size = ComputeSize();
   if (size != 0)
@@ -1498,7 +1498,7 @@ char *OSCPacketWriter::Create(size_t &size) const
 
 ////////////////////////////////////////////////////////////////////////////////
 
-void OSCPacketWriter::SetString(sArgInfo &info, const std::string &str) const
+void OSCPacketWriter::SetString(sArgInfo& info, const std::string& str) const
 {
   info.type = OSCArgument::OSC_TYPE_STRING;
   size_t len = (str.c_str() ? strlen(str.c_str()) : 0);
@@ -1530,7 +1530,7 @@ void OSCPacketWriter::AddChar(char c)
 
 void OSCPacketWriter::AddInt32(int32_t n)
 {
-  sArgInfo *arg = new sArgInfo;
+  sArgInfo* arg = new sArgInfo;
   arg->type = OSCArgument::OSC_TYPE_INT32;
   arg->data.int32Data = n;
   arg->size = 4;
@@ -1541,7 +1541,7 @@ void OSCPacketWriter::AddInt32(int32_t n)
 
 void OSCPacketWriter::AddUInt32(uint32_t n)
 {
-  sArgInfo *arg = new sArgInfo;
+  sArgInfo* arg = new sArgInfo;
   arg->type = OSCArgument::OSC_TYPE_INT32;
   arg->data.int32Data = static_cast<int32_t>(n);
   arg->size = 4;
@@ -1550,9 +1550,9 @@ void OSCPacketWriter::AddUInt32(uint32_t n)
 
 ////////////////////////////////////////////////////////////////////////////////
 
-void OSCPacketWriter::AddInt64(const int64_t &n)
+void OSCPacketWriter::AddInt64(const int64_t& n)
 {
-  sArgInfo *arg = new sArgInfo;
+  sArgInfo* arg = new sArgInfo;
   arg->type = OSCArgument::OSC_TYPE_INT64;
   arg->data.int64Data = n;
   arg->size = 8;
@@ -1561,9 +1561,9 @@ void OSCPacketWriter::AddInt64(const int64_t &n)
 
 ////////////////////////////////////////////////////////////////////////////////
 
-void OSCPacketWriter::AddUInt64(const uint64_t &n)
+void OSCPacketWriter::AddUInt64(const uint64_t& n)
 {
-  sArgInfo *arg = new sArgInfo;
+  sArgInfo* arg = new sArgInfo;
   arg->type = OSCArgument::OSC_TYPE_INT64;
   arg->data.int64Data = static_cast<int64_t>(n);
   arg->size = 8;
@@ -1574,7 +1574,7 @@ void OSCPacketWriter::AddUInt64(const uint64_t &n)
 
 void OSCPacketWriter::AddFloat32(float f)
 {
-  sArgInfo *arg = new sArgInfo;
+  sArgInfo* arg = new sArgInfo;
   arg->type = OSCArgument::OSC_TYPE_FLOAT32;
   arg->data.float32Data = f;
   arg->size = 4;
@@ -1583,9 +1583,9 @@ void OSCPacketWriter::AddFloat32(float f)
 
 ////////////////////////////////////////////////////////////////////////////////
 
-void OSCPacketWriter::AddFloat64(const double &d)
+void OSCPacketWriter::AddFloat64(const double& d)
 {
-  sArgInfo *arg = new sArgInfo;
+  sArgInfo* arg = new sArgInfo;
   arg->type = OSCArgument::OSC_TYPE_FLOAT64;
   arg->data.float64Data = d;
   arg->size = 8;
@@ -1594,9 +1594,9 @@ void OSCPacketWriter::AddFloat64(const double &d)
 
 ////////////////////////////////////////////////////////////////////////////////
 
-void OSCPacketWriter::AddRGBA(const OSCArgument::sRGBA &rgba)
+void OSCPacketWriter::AddRGBA(const OSCArgument::sRGBA& rgba)
 {
-  sArgInfo *arg = new sArgInfo;
+  sArgInfo* arg = new sArgInfo;
   arg->type = OSCArgument::OSC_TYPE_RGBA32;
   arg->data.int32Data = static_cast<int32_t>(rgba.toUInt());
   arg->size = 4;
@@ -1605,21 +1605,21 @@ void OSCPacketWriter::AddRGBA(const OSCArgument::sRGBA &rgba)
 
 ////////////////////////////////////////////////////////////////////////////////
 
-void OSCPacketWriter::AddString(const std::string &str)
+void OSCPacketWriter::AddString(const std::string& str)
 {
-  sArgInfo *arg = new sArgInfo;
+  sArgInfo* arg = new sArgInfo;
   SetString(*arg, str);
   m_Q.push_back(arg);
 }
 
 ////////////////////////////////////////////////////////////////////////////////
 
-void OSCPacketWriter::AddBlob(const char *data, size_t size)
+void OSCPacketWriter::AddBlob(const char* data, size_t size)
 {
   int32_t bytes = static_cast<int32_t>(size);
   if (bytes >= 0)
   {
-    sArgInfo *arg = new sArgInfo;
+    sArgInfo* arg = new sArgInfo;
     arg->type = OSCArgument::OSC_TYPE_BLOB;
     size_t payloadBytes = OSCArgument::Get32BitAlignedSize(size);
     arg->size = (4 + payloadBytes);
@@ -1647,7 +1647,7 @@ void OSCPacketWriter::AddBlob(const char *data, size_t size)
 
 void OSCPacketWriter::AddTrue()
 {
-  sArgInfo *arg = new sArgInfo;
+  sArgInfo* arg = new sArgInfo;
   arg->type = OSCArgument::OSC_TYPE_TRUE;
   arg->size = 0;
   m_Q.push_back(arg);
@@ -1657,7 +1657,7 @@ void OSCPacketWriter::AddTrue()
 
 void OSCPacketWriter::AddFalse()
 {
-  sArgInfo *arg = new sArgInfo;
+  sArgInfo* arg = new sArgInfo;
   arg->type = OSCArgument::OSC_TYPE_FALSE;
   arg->size = 0;
   m_Q.push_back(arg);
@@ -1667,7 +1667,7 @@ void OSCPacketWriter::AddFalse()
 
 void OSCPacketWriter::AddNull()
 {
-  sArgInfo *arg = new sArgInfo;
+  sArgInfo* arg = new sArgInfo;
   arg->type = OSCArgument::OSC_TYPE_NULL;
   arg->size = 0;
   m_Q.push_back(arg);
@@ -1677,7 +1677,7 @@ void OSCPacketWriter::AddNull()
 
 void OSCPacketWriter::AddInfinity()
 {
-  sArgInfo *arg = new sArgInfo;
+  sArgInfo* arg = new sArgInfo;
   arg->type = OSCArgument::OSC_TYPE_INFINITY;
   arg->size = 0;
   m_Q.push_back(arg);
@@ -1687,7 +1687,7 @@ void OSCPacketWriter::AddInfinity()
 
 void OSCPacketWriter::AddMidi(int32_t n)
 {
-  sArgInfo *arg = new sArgInfo;
+  sArgInfo* arg = new sArgInfo;
   arg->type = OSCArgument::OSC_TYPE_MIDI;
   arg->data.int32Data = n;
   arg->size = 4;
@@ -1696,9 +1696,9 @@ void OSCPacketWriter::AddMidi(int32_t n)
 
 ////////////////////////////////////////////////////////////////////////////////
 
-void OSCPacketWriter::AddTime(const int64_t &n)
+void OSCPacketWriter::AddTime(const int64_t& n)
 {
-  sArgInfo *arg = new sArgInfo;
+  sArgInfo* arg = new sArgInfo;
   arg->type = OSCArgument::OSC_TYPE_TIME;
   arg->data.int64Data = n;
   arg->size = 8;
@@ -1707,7 +1707,7 @@ void OSCPacketWriter::AddTime(const int64_t &n)
 
 ////////////////////////////////////////////////////////////////////////////////
 
-void OSCPacketWriter::AddOSCArg(const OSCArgument &arg)
+void OSCPacketWriter::AddOSCArg(const OSCArgument& arg)
 {
   switch (arg.GetType())
   {
@@ -1797,7 +1797,7 @@ void OSCPacketWriter::AddOSCArg(const OSCArgument &arg)
 
 ////////////////////////////////////////////////////////////////////////////////
 
-void OSCPacketWriter::AddOSCArgList(const OSCArgument *args, size_t count)
+void OSCPacketWriter::AddOSCArgList(const OSCArgument* args, size_t count)
 {
   if (args && count != 0)
   {
@@ -1808,7 +1808,7 @@ void OSCPacketWriter::AddOSCArgList(const OSCArgument *args, size_t count)
 
 ////////////////////////////////////////////////////////////////////////////////
 
-OSCPacketWriter *OSCPacketWriter::CreatePacketWriterForString(const char *str)
+OSCPacketWriter* OSCPacketWriter::CreatePacketWriterForString(const char* str)
 {
   if (str && str[0] == OSC_ADDR_SEPARATOR)
   {
@@ -1822,15 +1822,15 @@ OSCPacketWriter *OSCPacketWriter::CreatePacketWriterForString(const char *str)
     // /osc="""abc,""","""def,""" -> arg[0]="abc," arg[1]="def,"
 
     // find args
-    const char *args = strchr(str, '=');
+    const char* args = strchr(str, '=');
     if (args)
     {
       // create packet with path
-      OSCPacketWriter *packet = new OSCPacketWriter(std::string(str, args - str));
+      OSCPacketWriter* packet = new OSCPacketWriter(std::string(str, args - str));
 
       // append comma delimited args
       bool quoted = false;
-      for (const char *i = ++args;;)
+      for (const char* i = ++args;;)
       {
         if (*i == 0 || *i == ',')
         {
@@ -1839,7 +1839,7 @@ OSCPacketWriter *OSCPacketWriter::CreatePacketWriterForString(const char *str)
             size_t len = (i - args);
             if (len != 0)
             {
-              char *copy = new char[len + 1];
+              char* copy = new char[len + 1];
 
               // convert quotes
               // - remove single quotes
@@ -1917,12 +1917,12 @@ OSCPacketWriter *OSCPacketWriter::CreatePacketWriterForString(const char *str)
 
 ////////////////////////////////////////////////////////////////////////////////
 
-char *OSCPacketWriter::CreateForString(const char *str, size_t &outSize)
+char* OSCPacketWriter::CreateForString(const char* str, size_t& outSize)
 {
-  char *buf = 0;
+  char* buf = 0;
   outSize = 0;
 
-  OSCPacketWriter *packet = CreatePacketWriterForString(str);
+  OSCPacketWriter* packet = CreatePacketWriterForString(str);
   if (packet)
   {
     buf = packet->Create(outSize);
@@ -1934,12 +1934,12 @@ char *OSCPacketWriter::CreateForString(const char *str, size_t &outSize)
 
 ////////////////////////////////////////////////////////////////////////////////
 
-char *OSCPacketWriter::CreateForString(const char *str, size_t strSize, size_t &outSize)
+char* OSCPacketWriter::CreateForString(const char* str, size_t strSize, size_t& outSize)
 {
-  char *buf = 0;
+  char* buf = 0;
   outSize = 0;
 
-  OSCPacketWriter *packet = CreatePacketWriterForString(str, strSize);
+  OSCPacketWriter* packet = CreatePacketWriterForString(str, strSize);
   if (packet)
   {
     buf = packet->Create(outSize);
@@ -1951,7 +1951,7 @@ char *OSCPacketWriter::CreateForString(const char *str, size_t strSize, size_t &
 
 ////////////////////////////////////////////////////////////////////////////////
 
-OSCPacketWriter *OSCPacketWriter::CreatePacketWriterForString(const char *str, size_t size)
+OSCPacketWriter* OSCPacketWriter::CreatePacketWriterForString(const char* str, size_t size)
 {
   if (str && size != 0 && str[0] == OSC_ADDR_SEPARATOR)
   {
@@ -1963,10 +1963,10 @@ OSCPacketWriter *OSCPacketWriter::CreatePacketWriterForString(const char *str, s
     }
 
     // none found
-    char *copy = new char[size + 1];
+    char* copy = new char[size + 1];
     memcpy(copy, str, size);
     copy[size] = 0;
-    OSCPacketWriter *packet = CreatePacketWriterForString(copy);
+    OSCPacketWriter* packet = CreatePacketWriterForString(copy);
     delete[] copy;
     return packet;
   }
@@ -1977,30 +1977,30 @@ OSCPacketWriter *OSCPacketWriter::CreatePacketWriterForString(const char *str, s
 
 ////////////////////////////////////////////////////////////////////////////////
 
-OSCPacketWriter **OSCPacketWriter::CreateList(const OSCPacketWriter &packet, size_t &count)
+OSCPacketWriter** OSCPacketWriter::CreateList(const OSCPacketWriter& packet, size_t& count)
 {
   return CreateList(packet, /*maxPacketSize*/ 512, count);
 }
 
 ////////////////////////////////////////////////////////////////////////////////
 
-OSCPacketWriter **OSCPacketWriter::CreateList(const OSCPacketWriter &packet, size_t maxPacketBytes, size_t &count)
+OSCPacketWriter** OSCPacketWriter::CreateList(const OSCPacketWriter& packet, size_t maxPacketBytes, size_t& count)
 {
-  OSCPacketWriter **packets = 0;
+  OSCPacketWriter** packets = 0;
 
   if (packet.m_Q.empty())
   {
     // return an empty list
     count = 1;
-    packets = new OSCPacketWriter *[count];
+    packets = new OSCPacketWriter*[count];
     std::string listPath(packet.m_Path);
     MakeListPath(0, 0, listPath);
     packets[0] = new OSCPacketWriter(listPath);
   }
   else
   {
-    std::deque<OSCPacketWriter *> q;
-    OSCPacketWriter *listPacket = 0;
+    std::deque<OSCPacketWriter*> q;
+    OSCPacketWriter* listPacket = 0;
     size_t listIndex = 0;
 
     for (ARG_Q::const_iterator i = packet.m_Q.begin(); i != packet.m_Q.end();)
@@ -2051,8 +2051,8 @@ OSCPacketWriter **OSCPacketWriter::CreateList(const OSCPacketWriter &packet, siz
     if (count != 0)
     {
       size_t index = 0;
-      packets = new OSCPacketWriter *[count];
-      for (std::deque<OSCPacketWriter *>::const_iterator i = q.begin(); i != q.end(); i++)
+      packets = new OSCPacketWriter*[count];
+      for (std::deque<OSCPacketWriter*>::const_iterator i = q.begin(); i != q.end(); i++)
         packets[index++] = *i;
     }
   }
@@ -2062,7 +2062,7 @@ OSCPacketWriter **OSCPacketWriter::CreateList(const OSCPacketWriter &packet, siz
 
 ////////////////////////////////////////////////////////////////////////////////
 
-void OSCPacketWriter::MakeListPath(size_t index, size_t total, std::string &path)
+void OSCPacketWriter::MakeListPath(size_t index, size_t total, std::string& path)
 {
   const char sep[] = {OSC_ADDR_SEPARATOR, 0};
 
@@ -2126,7 +2126,7 @@ size_t OSCBundleWriter::ComputeSize() const
 
 ////////////////////////////////////////////////////////////////////////////////
 
-bool OSCBundleWriter::Write(char *buf, size_t size) const
+bool OSCBundleWriter::Write(char* buf, size_t size) const
 {
   if (buf)
   {
@@ -2147,7 +2147,7 @@ bool OSCBundleWriter::Write(char *buf, size_t size) const
         // bundle elements
         for (PACKET_Q::const_iterator i = m_Q.begin(); i != m_Q.end(); i++)
         {
-          const OSCPacketElement *packet = *i;
+          const OSCPacketElement* packet = *i;
           size_t packetSize = packet->ComputeSize();
           if (size < (4 + packetSize))
             return false;
@@ -2178,9 +2178,9 @@ bool OSCBundleWriter::Write(char *buf, size_t size) const
 
 ////////////////////////////////////////////////////////////////////////////////
 
-char *OSCBundleWriter::Create(size_t &size) const
+char* OSCBundleWriter::Create(size_t& size) const
 {
-  char *buf = 0;
+  char* buf = 0;
 
   size = ComputeSize();
   if (size != 0)
@@ -2199,7 +2199,7 @@ char *OSCBundleWriter::Create(size_t &size) const
 
 ////////////////////////////////////////////////////////////////////////////////
 
-void OSCBundleWriter::AddPacket(OSCPacketElement *packet)
+void OSCBundleWriter::AddPacket(OSCPacketElement* packet)
 {
   if (packet)
     m_Q.push_back(packet);
@@ -2227,7 +2227,7 @@ void OSCMethod::Clear()
 
 ////////////////////////////////////////////////////////////////////////////////
 
-void OSCMethod::AddMethod(const char *name, OSCMethod *method)
+void OSCMethod::AddMethod(const char* name, OSCMethod* method)
 {
   if (name && method)
   {
@@ -2250,7 +2250,7 @@ void OSCMethod::AddMethod(const char *name, OSCMethod *method)
 
 ////////////////////////////////////////////////////////////////////////////////
 
-bool OSCMethod::ProcessPacket(OSCParserClient &client, char *buf, size_t size)
+bool OSCMethod::ProcessPacket(OSCParserClient& client, char* buf, size_t size)
 {
   // extract the next method name
   if (buf && size != 0)
@@ -2264,12 +2264,12 @@ bool OSCMethod::ProcessPacket(OSCParserClient &client, char *buf, size_t size)
 
     if (size != 0)
     {
-      char *methodName = 0;
-      char *nextBuf = 0;
+      char* methodName = 0;
+      char* nextBuf = 0;
       bool last = true;
 
-      char *p = buf;
-      char *bufEnd = &buf[size - 1];
+      char* p = buf;
+      char* bufEnd = &buf[size - 1];
       for (; p <= bufEnd; p++)
       {
         if (*p == 0 || *p == OSC_ADDR_SEPARATOR)
@@ -2324,7 +2324,7 @@ bool OSCMethod::ProcessPacket(OSCParserClient &client, char *buf, size_t size)
 
 ////////////////////////////////////////////////////////////////////////////////
 
-bool OSCMethod::PrintPacket(OSCParserClient &client, char *buf, size_t size)
+bool OSCMethod::PrintPacket(OSCParserClient& client, char* buf, size_t size)
 {
   // find osc path null terminator
   if (buf)
@@ -2333,19 +2333,19 @@ bool OSCMethod::PrintPacket(OSCParserClient &client, char *buf, size_t size)
     {
       if (buf[i] == 0)
       {
-        std::string desc("[OSC Packet] ");
+        std::string desc;
         if (buf[0] == 0)
-          desc.append("<null>");
+          desc = "<null>";
         else
-          desc.append(buf);
+          desc = buf;
 
         size_t count = 0xffffffff;
-        OSCArgument *args = OSCArgument::GetArgs(buf, size, count);
+        OSCArgument* args = OSCArgument::GetArgs(buf, size, count);
         if (args)
         {
           for (size_t j = 0; j < count; j++)
           {
-            OSCArgument &arg = args[j];
+            OSCArgument& arg = args[j];
 
             // value
             desc.append(", ");
@@ -2378,21 +2378,21 @@ bool OSCMethod::PrintPacket(OSCParserClient &client, char *buf, size_t size)
 
 ////////////////////////////////////////////////////////////////////////////////
 
-bool OSCMethod::ExecuteMethod(OSCParserClient & /*client*/, bool /*last*/, char * /*buf*/, size_t /*size*/)
+bool OSCMethod::ExecuteMethod(OSCParserClient& /*client*/, bool /*last*/, char* /*buf*/, size_t /*size*/)
 {
   return true;
 }
 
 ////////////////////////////////////////////////////////////////////////////////
 
-void OSCMethod::Print(OSCParserClient &client) const
+void OSCMethod::Print(OSCParserClient& client) const
 {
   PrintPrivate(client, /*depth*/ 0);
 }
 
 ////////////////////////////////////////////////////////////////////////////////
 
-void OSCMethod::PrintPrivate(OSCParserClient &client, unsigned int depth) const
+void OSCMethod::PrintPrivate(OSCParserClient& client, unsigned int depth) const
 {
   if (depth == 0)
     client.OSCParserClient_Log("[OSC Mapping]");
@@ -2424,7 +2424,7 @@ OSCParser::~OSCParser()
 
 ////////////////////////////////////////////////////////////////////////////////
 
-void OSCParser::SetRoot(OSCMethod *root)
+void OSCParser::SetRoot(OSCMethod* root)
 {
   if (m_Root && m_Root != root)
     delete m_Root;
@@ -2434,14 +2434,14 @@ void OSCParser::SetRoot(OSCMethod *root)
 
 ////////////////////////////////////////////////////////////////////////////////
 
-bool OSCParser::ProcessPacket(OSCParserClient &client, char *buf, size_t size)
+bool OSCParser::ProcessPacket(OSCParserClient& client, char* buf, size_t size)
 {
   return ProcessPacketPrivate(client, buf, size, /*print*/ false);
 }
 
 ////////////////////////////////////////////////////////////////////////////////
 
-bool OSCParser::ProcessPacketPrivate(OSCParserClient &client, char *buf, size_t size, bool print)
+bool OSCParser::ProcessPacketPrivate(OSCParserClient& client, char* buf, size_t size, bool print)
 {
   if (m_Root && buf)
   {
@@ -2458,7 +2458,7 @@ bool OSCParser::ProcessPacketPrivate(OSCParserClient &client, char *buf, size_t 
 
 ////////////////////////////////////////////////////////////////////////////////
 
-bool OSCParser::ProcessBundle(OSCParserClient &client, char *buf, size_t size, bool print)
+bool OSCParser::ProcessBundle(OSCParserClient& client, char* buf, size_t size, bool print)
 {
   // expecting OSC time tag (8 bytes) followed by bundle size (4 bytes - int32)
   static const size_t OSC_MIN_BUNDLE_SIZE = 12;
@@ -2511,14 +2511,14 @@ bool OSCParser::ProcessBundle(OSCParserClient &client, char *buf, size_t size, b
 
 ////////////////////////////////////////////////////////////////////////////////
 
-bool OSCParser::PrintPacket(OSCParserClient &client, const char *buf, size_t size)
+bool OSCParser::PrintPacket(OSCParserClient& client, const char* buf, size_t size)
 {
   bool success = false;
 
   if (buf && size != 0)
   {
     // make a copy, so this packet can also be processed
-    char *copy = new char[size];
+    char* copy = new char[size];
     memcpy(copy, buf, size);
 
     if (ProcessPacketPrivate(client, copy, size, /*print*/ true))
@@ -2532,7 +2532,7 @@ bool OSCParser::PrintPacket(OSCParserClient &client, const char *buf, size_t siz
 
 ////////////////////////////////////////////////////////////////////////////////
 
-bool OSCParser::IsOSCPacket(const char *buf, size_t size)
+bool OSCParser::IsOSCPacket(const char* buf, size_t size)
 {
   if (buf && size != 0)
   {
