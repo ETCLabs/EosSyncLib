@@ -1604,6 +1604,7 @@ EosSyncLib::~EosSyncLib()
 
 bool EosSyncLib::Initialize(const char* ip, unsigned short port, const EosTarget::TYPE_LIST* list)
 {
+  m_Data.Clear();
   if (list)
   {
     m_Data.SetSubscribedTypes(*list);
@@ -1618,8 +1619,6 @@ void EosSyncLib::Shutdown()
   OSCPacketWriter subscribePacket("/eos/subscribe");
   subscribePacket.AddFalse();
   m_Osc->Send(*m_Tcp, subscribePacket, /*immediate*/ true);
-
-  m_Data.Clear();
   m_Tcp->Shutdown();
 }
 
