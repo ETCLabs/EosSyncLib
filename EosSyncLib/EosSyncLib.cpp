@@ -258,9 +258,37 @@ const char* EosTarget::GetNameForTargetType(EnumEosTargetType type)
     case EOS_TARGET_SNAP: return "snap";
     case EOS_TARGET_PIXMAP: return "pixmap";
     case EOS_TARGET_MS: return "ms";
+    case EOS_TARGET_EVENTLIST: return "eventlist";
+    case EOS_TARGET_EVENT: return "event";
   }
 
   return "";
+}
+
+////////////////////////////////////////////////////////////////////////////////
+
+EosTarget::EnumEosTargetType EosTarget::GetTargetTypeForList(EnumEosTargetType type)
+{
+  switch (type)
+  {
+    case EOS_TARGET_CUELIST: return EOS_TARGET_CUE;
+    case EOS_TARGET_EVENTLIST: return EOS_TARGET_EVENT;
+  }
+
+  return EOS_TARGET_INVALID;
+}
+
+////////////////////////////////////////////////////////////////////////////////
+
+bool EosTarget::HasTargetList(EnumEosTargetType type)
+{
+  switch (type)
+  {
+    case EOS_TARGET_CUE:
+    case EOS_TARGET_EVENT: return true;
+  }
+
+  return false;
 }
 
 ////////////////////////////////////////////////////////////////////////////////
@@ -326,7 +354,9 @@ void EosTarget::InitializePropGroupsForTargetType(EnumEosTargetType type, PROP_G
     case EOS_TARGET_CURVE:
     case EOS_TARGET_FX:
     case EOS_TARGET_SNAP:
-    case EOS_TARGET_MS: propGroups[general] = emptyGroup; break;
+    case EOS_TARGET_MS:
+    case EOS_TARGET_EVENTLIST:
+    case EOS_TARGET_EVENT: propGroups[general] = emptyGroup; break;
 
     case EOS_TARGET_PIXMAP:
       propGroups[general] = emptyGroup;
@@ -643,7 +673,7 @@ void EosTargetList::Tick(EosTcp& tcp, EosOsc& osc)
     {
       std::string path("/eos/get/");
       path.append(EosTarget::GetNameForTargetType(m_Type));
-      if (m_Type == EosTarget::EOS_TARGET_CUE)
+      if (EosTarget::HasTargetList(m_Type))
       {
         path.append("/");
         char buf[33];
@@ -671,7 +701,7 @@ void EosTargetList::Tick(EosTcp& tcp, EosOsc& osc)
             // Notify created a placeholder for a newly added target, request info
             std::string path("/eos/get/");
             path.append(EosTarget::GetNameForTargetType(m_Type));
-            if (m_Type == EosTarget::EOS_TARGET_CUE)
+            if (EosTarget::HasTargetList(m_Type))
             {
               path.append("/");
               char buf[33];
@@ -735,7 +765,7 @@ void EosTargetList::Recv(EosTcp& tcp, EosOsc& osc, EosLog& log, EosOsc::sCommand
     {
       std::string path("/eos/out/get/");
       path.append(EosTarget::GetNameForTargetType(m_Type));
-      if (m_Type == EosTarget::EOS_TARGET_CUE)
+      if (EosTarget::HasTargetList(m_Type))
       {
         path.append("/");
         char buf[33];
@@ -763,7 +793,7 @@ void EosTargetList::Recv(EosTcp& tcp, EosOsc& osc, EosLog& log, EosOsc::sCommand
           // request all targets
           path = "/eos/get/";
           path.append(EosTarget::GetNameForTargetType(m_Type));
-          if (m_Type == EosTarget::EOS_TARGET_CUE)
+          if (EosTarget::HasTargetList(m_Type))
           {
             path.append("/");
             char buf[33];
@@ -805,7 +835,7 @@ void EosTargetList::Recv(EosTcp& tcp, EosOsc& osc, EosLog& log, EosOsc::sCommand
     {
       std::string path("/eos/out/get/");
       path.append(EosTarget::GetNameForTargetType(m_Type));
-      if (m_Type == EosTarget::EOS_TARGET_CUE)
+      if (EosTarget::HasTargetList(m_Type))
       {
         path.append("/");
         char buf[33];
@@ -1191,7 +1221,7 @@ void EosSyncData::Initialize()
   // add default targets
   for (EosTarget::EnumEosTargetType type : m_Types)
   {
-    if (type != EosTarget::EOS_TARGET_CUE)
+    if (!EosTarget::HasTargetList(type))
       m_ShowData[type][0] = new EosTargetList(type, /*listId*/ 0);
   }
 
@@ -1254,47 +1284,48 @@ void EosSyncData::TickRunning(EosTcp& tcp, EosOsc& osc, EosLog& log)
 
 void EosSyncData::OnTargeListInitialSyncComplete(EosTargetList& targetList)
 {
-  if (targetList.GetType() == EosTarget::EOS_TARGET_CUELIST)
+  EosTarget::EnumEosTargetType targetType = EosTarget::GetTargetTypeForList(targetList.GetType());
+  if (targetType == EosTarget::EOS_TARGET_INVALID)
+    return;
+
+  // add all targets in the list
+  const EosTargetList::TARGETS& targets = targetList.GetTargets();
+  if (!targets.empty())
   {
-    // add all cues in the cuelist
-    const EosTargetList::TARGETS& targets = targetList.GetTargets();
-    if (!targets.empty())
+    for (EosTargetList::TARGETS::const_iterator i = targets.begin(); i != targets.end(); i++)
     {
-      for (EosTargetList::TARGETS::const_iterator i = targets.begin(); i != targets.end(); i++)
+      int listId = i->first.whole;
+      SHOW_DATA::iterator j = m_ShowData.find(targetType);
+      if (j == m_ShowData.end())
       {
-        int cueListId = i->first.whole;
-        SHOW_DATA::iterator j = m_ShowData.find(EosTarget::EOS_TARGET_CUE);
-        if (j == m_ShowData.end())
+        m_ShowData[targetType][listId] = new EosTargetList(targetType, listId);
+      }
+      else
+      {
+        TARGETLIST_DATA& targetListData = j->second;
+        TARGETLIST_DATA::iterator k = targetListData.find(listId);
+        if (k == targetListData.end())
         {
-          m_ShowData[EosTarget::EOS_TARGET_CUE][cueListId] = new EosTargetList(EosTarget::EOS_TARGET_CUE, cueListId);
+          targetListData[listId] = new EosTargetList(targetType, listId);
         }
         else
         {
-          TARGETLIST_DATA& targetListData = j->second;
-          TARGETLIST_DATA::iterator k = targetListData.find(cueListId);
-          if (k == targetListData.end())
-          {
-            targetListData[cueListId] = new EosTargetList(EosTarget::EOS_TARGET_CUE, cueListId);
-          }
-          else
-          {
-            delete k->second;
-            k->second = new EosTargetList(EosTarget::EOS_TARGET_CUE, cueListId);
-          }
+          delete k->second;
+          k->second = new EosTargetList(targetType, listId);
         }
       }
     }
-    else
+  }
+  else
+  {
+    // no targets, so add dummy list
+    int listId = 0;
+    SHOW_DATA::iterator j = m_ShowData.find(targetType);
+    if (j == m_ShowData.end())
     {
-      // no cues, so add dummy list
-      int cueListId = 0;
-      SHOW_DATA::iterator j = m_ShowData.find(EosTarget::EOS_TARGET_CUE);
-      if (j == m_ShowData.end())
-      {
-        EosTargetList* dummyCueList = new EosTargetList(EosTarget::EOS_TARGET_CUE, cueListId);
-        dummyCueList->InitializeAsDummy();
-        m_ShowData[EosTarget::EOS_TARGET_CUE][cueListId] = dummyCueList;
-      }
+      EosTargetList* dummyList = new EosTargetList(targetType, listId);
+      dummyList->InitializeAsDummy();
+      m_ShowData[targetType][listId] = dummyList;
     }
   }
 }
@@ -1338,7 +1369,7 @@ void EosSyncData::RecvCmd(EosTcp& tcp, EosOsc& osc, EosLog& log, EosOsc::sComman
 
           // get listId when applicable
           int listId = 0;
-          if (type == EosTarget::EOS_TARGET_CUE)
+          if (EosTarget::HasTargetList(type))
           {
             if (cmd.path.size() > replyPath.size())
             {
@@ -1358,8 +1389,7 @@ void EosSyncData::RecvCmd(EosTcp& tcp, EosOsc& osc, EosLog& log, EosOsc::sComman
             EosTargetList* targetList = j->second;
             targetList->Recv(tcp, osc, log, cmd);
             m_Status.UpdateFromChild(targetList->GetStatus());
-            if (type == EosTarget::EOS_TARGET_CUELIST)
-              RemoveOrphanedCues();
+            RemoveOrphanedTargets(type);
             found = true;
           }
 
@@ -1404,7 +1434,7 @@ void EosSyncData::RecvCmd(EosTcp& tcp, EosOsc& osc, EosLog& log, EosOsc::sComman
 
           // get listId when applicable
           int listId = 0;
-          if (type == EosTarget::EOS_TARGET_CUE)
+          if (EosTarget::HasTargetList(type))
           {
             if (cmd.path.size() > notifyPath.size())
             {
@@ -1422,10 +1452,10 @@ void EosSyncData::RecvCmd(EosTcp& tcp, EosOsc& osc, EosLog& log, EosOsc::sComman
           EosTargetList* targetList = ((j == targetData.end()) ? 0 : j->second);
 
           // target list does not exist
-          if (!targetList && type == EosTarget::EOS_TARGET_CUE)
+          if (!targetList && EosTarget::HasTargetList(type))
           {
             // new cue list created, add placeholder cue
-            targetList = new EosTargetList(EosTarget::EOS_TARGET_CUE, listId);
+            targetList = new EosTargetList(type, listId);
             targetList->InitializeAsDummy();
             targetData[listId] = targetList;
           }
@@ -1473,32 +1503,36 @@ void EosSyncData::RecvCmd(EosTcp& tcp, EosOsc& osc, EosLog& log, EosOsc::sComman
 
 ////////////////////////////////////////////////////////////////////////////////
 
-void EosSyncData::RemoveOrphanedCues()
+void EosSyncData::RemoveOrphanedTargets(EosTarget::EnumEosTargetType targetListType)
 {
-  SHOW_DATA::const_iterator showDataConstIter = m_ShowData.find(EosTarget::EOS_TARGET_CUELIST);
-  const TARGETLIST_DATA* cueListList = ((showDataConstIter == m_ShowData.end()) ? 0 : (&showDataConstIter->second));
-  if (cueListList)
-  {
-    TARGETLIST_DATA::const_iterator targetListConstIter = cueListList->find(0);
-    const EosTargetList* cueList = ((targetListConstIter == cueListList->end()) ? 0 : targetListConstIter->second);
-    if (cueList)
-    {
-      const EosTargetList::TARGETS& cueListTargets = cueList->GetTargets();
+  EosTarget::EnumEosTargetType targetType = EosTarget::GetTargetTypeForList(targetListType);
+  if (targetType == EosTarget::EOS_TARGET_INVALID)
+    return;
 
-      SHOW_DATA::iterator showDataIter = m_ShowData.find(EosTarget::EOS_TARGET_CUE);
-      TARGETLIST_DATA* cues = ((showDataIter == m_ShowData.end()) ? 0 : (&showDataIter->second));
-      if (cues)
+  SHOW_DATA::const_iterator showDataConstIter = m_ShowData.find(targetListType);
+  const TARGETLIST_DATA* targetListList = ((showDataConstIter == m_ShowData.end()) ? 0 : (&showDataConstIter->second));
+  if (targetListList)
+  {
+    TARGETLIST_DATA::const_iterator targetListConstIter = targetListList->find(0);
+    const EosTargetList* targetList = ((targetListConstIter == targetListList->end()) ? 0 : targetListConstIter->second);
+    if (targetList)
+    {
+      const EosTargetList::TARGETS& targetListTargets = targetList->GetTargets();
+
+      SHOW_DATA::iterator showDataIter = m_ShowData.find(targetType);
+      TARGETLIST_DATA* targets = ((showDataIter == m_ShowData.end()) ? 0 : (&showDataIter->second));
+      if (targets)
       {
-        for (TARGETLIST_DATA::iterator i = cues->begin(); i != cues->end();)
+        for (TARGETLIST_DATA::iterator i = targets->begin(); i != targets->end();)
         {
           int listId = i->first;
           if (listId != 0)
           {
-            if (cueListTargets.find(listId) == cueListTargets.end())
+            if (targetListTargets.find(listId) == targetListTargets.end())
             {
               delete i->second;
               TARGETLIST_DATA::iterator eraseMe = i++;
-              cues->erase(eraseMe);
+              targets->erase(eraseMe);
             }
             else
               i++;
@@ -1652,7 +1686,7 @@ const EosTargetList& EosSyncLib::GetPatch() const
 
 ////////////////////////////////////////////////////////////////////////////////
 
-const EosTargetList& EosSyncLib::GetCueList() const
+const EosTargetList& EosSyncLib::GetCueLists() const
 {
   const EosTargetList* list = m_Data.GetTargetList(EosTarget::EOS_TARGET_CUELIST, /*listId*/ 0);
   return (list ? (*list) : EosTargetList::sm_InvalidTargetList);
@@ -1660,7 +1694,7 @@ const EosTargetList& EosSyncLib::GetCueList() const
 
 ////////////////////////////////////////////////////////////////////////////////
 
-const EosTargetList& EosSyncLib::GetCue(int listId) const
+const EosTargetList& EosSyncLib::GetCueList(int listId) const
 {
   const EosTargetList* list = m_Data.GetTargetList(EosTarget::EOS_TARGET_CUE, listId);
   return (list ? (*list) : EosTargetList::sm_InvalidTargetList);
@@ -1767,6 +1801,22 @@ const EosTargetList& EosSyncLib::GetPixelMaps() const
 const EosTargetList& EosSyncLib::GetMagicSheets() const
 {
   const EosTargetList* list = m_Data.GetTargetList(EosTarget::EOS_TARGET_MS, /*listId*/ 0);
+  return (list ? (*list) : EosTargetList::sm_InvalidTargetList);
+}
+
+////////////////////////////////////////////////////////////////////////////////
+
+const EosTargetList& EosSyncLib::GetEventLists() const
+{
+  const EosTargetList* list = m_Data.GetTargetList(EosTarget::EOS_TARGET_EVENTLIST, /*listId*/ 0);
+  return (list ? (*list) : EosTargetList::sm_InvalidTargetList);
+}
+
+////////////////////////////////////////////////////////////////////////////////
+
+const EosTargetList& EosSyncLib::GetEventList(int listId) const
+{
+  const EosTargetList* list = m_Data.GetTargetList(EosTarget::EOS_TARGET_EVENT, listId);
   return (list ? (*list) : EosTargetList::sm_InvalidTargetList);
 }
 

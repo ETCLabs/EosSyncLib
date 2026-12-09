@@ -88,6 +88,8 @@ public:
     EOS_TARGET_SNAP,
     EOS_TARGET_PIXMAP,
     EOS_TARGET_MS,
+    EOS_TARGET_EVENTLIST,
+    EOS_TARGET_EVENT,
 
     EOS_TARGET_COUNT,
     EOS_TARGET_INVALID
@@ -181,6 +183,8 @@ public:
   virtual void ClearDirty();
 
   static const char* GetNameForTargetType(EnumEosTargetType type);
+  static EnumEosTargetType GetTargetTypeForList(EnumEosTargetType type);
+  static bool HasTargetList(EnumEosTargetType type);
   static void InitializePropGroupsForTargetType(EnumEosTargetType type, PROP_GROUPS& propGroups);
   static bool ExtractPathData(const std::string& path, size_t offset, sPathData& pathData);
   static bool GetNumberFromString(const std::string& str, sDecimalNumber& num);
@@ -287,7 +291,7 @@ private:
   virtual void Recv(EosTcp& tcp, EosOsc& osc, EosLog& log);
   virtual void RecvCmd(EosTcp& tcp, EosOsc& osc, EosLog& log, EosOsc::sCommand& command);
   virtual void OnTargeListInitialSyncComplete(EosTargetList& targetList);
-  virtual void RemoveOrphanedCues();
+  virtual void RemoveOrphanedTargets(EosTarget::EnumEosTargetType targetListType);
 };
 
 ////////////////////////////////////////////////////////////////////////////////
@@ -319,8 +323,8 @@ public:
 
   // convenience
   virtual const EosTargetList& GetPatch() const;
-  virtual const EosTargetList& GetCueList() const;
-  virtual const EosTargetList& GetCue(int listId) const;
+  virtual const EosTargetList& GetCueLists() const;
+  virtual const EosTargetList& GetCueList(int listId) const;
   virtual const EosTargetList& GetGroups() const;
   virtual const EosTargetList& GetMacros() const;
   virtual const EosTargetList& GetSubs() const;
@@ -334,6 +338,8 @@ public:
   virtual const EosTargetList& GetSnapshots() const;
   virtual const EosTargetList& GetPixelMaps() const;
   virtual const EosTargetList& GetMagicSheets() const;
+  virtual const EosTargetList& GetEventLists() const;
+  virtual const EosTargetList& GetEventList(int listId) const;
 
 protected:
   EosLog m_Log;
