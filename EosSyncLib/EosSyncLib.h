@@ -204,13 +204,9 @@ class EosTargetList
 public:
   struct sInitialSyncInfo
   {
-    sInitialSyncInfo()
-      : count(0)
-      , complete(false)
-    {
-    }
-    size_t count;
-    bool complete;
+    size_t requestIndex = 0;
+    size_t count = 0;
+    bool complete = false;
   };
 
   typedef std::map<int, EosTarget*> PARTS;
@@ -257,6 +253,7 @@ private:
   sInitialSyncInfo m_InitialSync;
 
   virtual void DeleteTarget(EosTarget* target);
+  virtual void RequestNextTarget(EosTcp& tcp, EosOsc& osc, EosLog& log);
   virtual void ProcessReceviedTarget(EosLog& log, EosOsc::sCommand& command, const EosTarget::sPathData& pathData);
 
   EosTargetList& operator=(const EosTargetList&) { return *this; }  // not allowed

@@ -789,33 +789,8 @@ void EosTargetList::Recv(EosTcp& tcp, EosOsc& osc, EosLog& log, EosOsc::sCommand
           }
 
           m_InitialSync.count = count;
-
-          // request all targets
-          path = "/eos/get/";
-          path.append(EosTarget::GetNameForTargetType(m_Type));
-          if (EosTarget::HasTargetList(m_Type))
-          {
-            path.append("/");
-            char buf[33];
-            sprintf(buf, "%d", m_ListId);
-            path.append(buf);
-          }
-          path.append("/index/");
-          for (size_t i = 0; i < m_InitialSync.count; i++)
-          {
-            char buf[33];
-            sprintf(buf, "%u", static_cast<unsigned int>(i));
-            std::string indexPath(path);
-            indexPath.append(buf);
-
-            if (!osc.Send(tcp, OSCPacketWriter(indexPath), /*immediate*/ false))
-            {
-              std::string text("failed to send command \"");
-              text.append(indexPath);
-              text.append("\"");
-              log.AddError(text);
-            }
-          }
+          m_InitialSync.requestIndex = 0;
+          RequestNextTarget(tcp, osc, log);
 
           m_Status.SetValue(EosSyncStatus::SYNC_STATUS_RUNNING);
           m_StatusInternal.SetValue(EosSyncStatus::SYNC_STATUS_COMPLETE);
@@ -868,6 +843,8 @@ void EosTargetList::Recv(EosTcp& tcp, EosOsc& osc, EosLog& log, EosOsc::sCommand
           text.append("\", could not extract target");
           log.AddError(text);
         }
+
+        RequestNextTarget(tcp, osc, log);
       }
       else
       {
@@ -887,6 +864,39 @@ void EosTargetList::Recv(EosTcp& tcp, EosOsc& osc, EosLog& log, EosOsc::sCommand
       log.AddInfo(text);
     }
     break;
+  }
+}
+
+////////////////////////////////////////////////////////////////////////////////
+
+void EosTargetList::RequestNextTarget(EosTcp& tcp, EosOsc& osc, EosLog& log)
+{
+  if (m_InitialSync.requestIndex >= m_InitialSync.count)
+    return;  // done
+
+  std::string path("/eos/get/");
+  path.append(EosTarget::GetNameForTargetType(m_Type));
+  if (EosTarget::HasTargetList(m_Type))
+  {
+    path.append("/");
+    char buf[33];
+    sprintf(buf, "%d", m_ListId);
+    path.append(buf);
+  }
+
+  path.append("/index/");
+
+  char buf[33];
+  sprintf(buf, "%u", static_cast<unsigned int>(m_InitialSync.requestIndex++));
+  std::string indexPath(path);
+  indexPath.append(buf);
+
+  if (!osc.Send(tcp, OSCPacketWriter(indexPath), /*immediate*/ false))
+  {
+    std::string text("failed to send command \"");
+    text.append(indexPath);
+    text.append("\"");
+    log.AddError(text);
   }
 }
 
@@ -1252,6 +1262,7 @@ void EosSyncData::TickRunning(EosTcp& tcp, EosOsc& osc, EosLog& log)
 
   for (SHOW_DATA::const_iterator i = m_ShowData.begin(); i != m_ShowData.end(); i++)
   {
+    bool allTargetsComplete = true;
     const TARGETLIST_DATA& targetListData = i->second;
     for (TARGETLIST_DATA::const_iterator j = targetListData.begin(); j != targetListData.end(); j++)
     {
@@ -1268,9 +1279,15 @@ void EosSyncData::TickRunning(EosTcp& tcp, EosOsc& osc, EosLog& log)
           OnTargeListInitialSyncComplete(*t);
 
         if (t->GetStatus().GetValue() != EosSyncStatus::SYNC_STATUS_COMPLETE)
-          allShowDataComplete = false;
+        {
+          allShowDataComplete = allTargetsComplete = false;
+          break;  // one target at a time
+        }
       }
     }
+
+    if (!allTargetsComplete)
+      break;  // one target at a time
   }
 
   if (allShowDataComplete)
