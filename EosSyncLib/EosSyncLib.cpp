@@ -136,7 +136,7 @@ void EosTarget::Recv(EosLog& log, EosOsc::sCommand& command, const sPathData& pa
       if (i != m_PropGroups.end())
       {
         sPropertyGroup& group = i->second;
-        size_t propOffset = 0;
+        size_t propOffset = (pathData.isList ? pathData.listIndex : 0);
 
         size_t numProps = (pathData.isList ? pathData.listSize : command.argCount);
         if (numProps != 0)
@@ -420,6 +420,7 @@ bool EosTarget::ExtractPathData(const std::string& path, size_t offset, sPathDat
             if (num.whole >= 0 && num.decimal == 0)
             {
               pathData.listSize = static_cast<unsigned int>(num.whole);
+              pathData.isList = true;
               return true;  // done
             }
             else
@@ -947,7 +948,9 @@ void EosTargetList::ProcessReceviedTarget(EosLog& log, EosOsc::sCommand& command
     break;
   }
 
-  bool baseTargetInfo = pathData.group.empty();
+  // long replies are split into multiple packets, only the first (list index 0) contains the UID
+  bool listContinuation = (pathData.isList && pathData.listIndex != 0);
+  bool baseTargetInfo = (pathData.group.empty() && !listContinuation);
 
   // get UID
   std::string uid;
