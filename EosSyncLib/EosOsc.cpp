@@ -165,14 +165,15 @@ bool EosOsc::SendPacket(EosTcp& tcp, char* data, size_t size)
   if (!data || size == 0)
     return false;
 
-  char* packet = OSCStream::CreateFrame_Mode_1_1(data, size);
+  size_t frameSize = size;  // in: packet size, out: framed size
+  char* packet = OSCStream::CreateFrame_Mode_1_1(data, frameSize);
   if (!packet)
   {
     delete[] data;
     return false;
   }
 
-  if (!tcp.Send(*m_pLog, packet, size))
+  if (!tcp.Send(*m_pLog, packet, frameSize))
   {
     delete[] packet;
     delete[] data;
