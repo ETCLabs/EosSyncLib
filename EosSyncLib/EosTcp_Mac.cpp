@@ -523,7 +523,7 @@ EosTcp *EosTcpServer_Mac::Recv(EosLog &log, unsigned int timeoutMS, void *addr, 
       int result = select(m_Socket + 1, &readfds, 0, 0, &timeout);
       if (result > 0)
       {
-        socklen_t addrLen = 0;
+        socklen_t addrLen = static_cast<socklen_t>(*addrSize);
         int s = accept(m_Socket, static_cast<sockaddr *>(addr), &addrLen);
         if (s != -1)
         {
