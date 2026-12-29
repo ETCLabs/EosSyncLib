@@ -37,7 +37,7 @@ EosUdpIn_Win::~EosUdpIn_Win()
 
 ////////////////////////////////////////////////////////////////////////////////
 
-bool EosUdpIn_Win::Initialize(EosLog &log, const char *ip, unsigned short port, const char *multicastIntefaceIP /*= nullptr*/)
+bool EosUdpIn_Win::Initialize(EosLog& log, const char* ip, unsigned short port, const char* multicastIntefaceIP /*= nullptr*/)
 {
   if (!IsInitialized())
   {
@@ -53,7 +53,7 @@ bool EosUdpIn_Win::Initialize(EosLog &log, const char *ip, unsigned short port, 
         if (m_Socket != INVALID_SOCKET)
         {
           int optval = 1;
-          if (setsockopt(m_Socket, SOL_SOCKET, SO_REUSEADDR, (const char *)&optval, sizeof(optval)) == SOCKET_ERROR)
+          if (setsockopt(m_Socket, SOL_SOCKET, SO_REUSEADDR, (const char*)&optval, sizeof(optval)) == SOCKET_ERROR)
           {
             char text[256];
             sprintf(text, "%s setsockopt(SO_REUSEADDR) failed with error %d", GetLogPrefix(m_LogPrefix), WSAGetLastError());
@@ -65,7 +65,7 @@ bool EosUdpIn_Win::Initialize(EosLog &log, const char *ip, unsigned short port, 
           addr.sin_family = AF_INET;
           addr.sin_addr.S_un.S_addr = htonl(INADDR_ANY);
           addr.sin_port = htons(port);
-          result = bind(m_Socket, reinterpret_cast<sockaddr *>(&addr), sizeof(addr));
+          result = bind(m_Socket, reinterpret_cast<sockaddr*>(&addr), sizeof(addr));
           if (result != SOCKET_ERROR)
           {
             if (multicastIntefaceIP)
@@ -75,7 +75,7 @@ bool EosUdpIn_Win::Initialize(EosLog &log, const char *ip, unsigned short port, 
               memset(&imr, 0, sizeof(imr));
               imr.imr_multiaddr.s_addr = inet_addr(ip);
               imr.imr_interface.s_addr = inet_addr(multicastIntefaceIP);
-              if (setsockopt(m_Socket, IPPROTO_IP, IP_ADD_MEMBERSHIP, reinterpret_cast<const char *>(&imr), sizeof(imr)) == SOCKET_ERROR)
+              if (setsockopt(m_Socket, IPPROTO_IP, IP_ADD_MEMBERSHIP, reinterpret_cast<const char*>(&imr), sizeof(imr)) == SOCKET_ERROR)
               {
                 char text[256];
                 sprintf(text, "%s setsockopt(IP_ADD_MEMBERSHIP) failed with error %d", GetLogPrefix(m_LogPrefix), WSAGetLastError());
@@ -144,7 +144,7 @@ void EosUdpIn_Win::Shutdown()
 
 ////////////////////////////////////////////////////////////////////////////////
 
-const char *EosUdpIn_Win::RecvPacket(EosLog &log, unsigned int timeoutMS, unsigned int retryCount, int &len, void *addr, int *addrSize)
+const char* EosUdpIn_Win::RecvPacket(EosLog& log, unsigned int timeoutMS, unsigned int retryCount, int& len, void* addr, int* addrSize)
 {
   if (IsInitialized())
   {
@@ -161,7 +161,7 @@ const char *EosUdpIn_Win::RecvPacket(EosLog &log, unsigned int timeoutMS, unsign
       int result = select(0, &readfds, 0, 0, &timeout);
       if (result > 0)
       {
-        len = recvfrom(m_Socket, m_RecvBuf, EOS_UDP_RECV_BUF_LEN, 0, static_cast<sockaddr *>(addr), addrSize);
+        len = recvfrom(m_Socket, m_RecvBuf, EOS_UDP_RECV_BUF_LEN, 0, static_cast<sockaddr*>(addr), addrSize);
         if (len == SOCKET_ERROR)
         {
           char text[256];
@@ -215,7 +215,7 @@ EosUdpOut_Win::~EosUdpOut_Win()
 
 ////////////////////////////////////////////////////////////////////////////////
 
-bool EosUdpOut_Win::Initialize(EosLog &log, const char *ip, unsigned short port, const char *multicastInterfaceIP /*= nullptr*/)
+bool EosUdpOut_Win::Initialize(EosLog& log, const char* ip, unsigned short port, const char* multicastInterfaceIP /*= nullptr*/)
 {
   if (!IsInitialized())
   {
@@ -231,7 +231,7 @@ bool EosUdpOut_Win::Initialize(EosLog &log, const char *ip, unsigned short port,
         if (m_Socket != INVALID_SOCKET)
         {
           int optval = 1;
-          if (setsockopt(m_Socket, SOL_SOCKET, SO_BROADCAST, (const char *)&optval, sizeof(optval)) == SOCKET_ERROR)
+          if (setsockopt(m_Socket, SOL_SOCKET, SO_BROADCAST, (const char*)&optval, sizeof(optval)) == SOCKET_ERROR)
           {
             char text[256];
             sprintf(text, "%s setsockopt(SO_BROADCAST) failed with error %d", EosUdpIn::GetLogPrefix(m_LogPrefix), WSAGetLastError());
@@ -248,7 +248,7 @@ bool EosUdpOut_Win::Initialize(EosLog &log, const char *ip, unsigned short port,
             in_addr addr;
             memset(&addr, 0, sizeof(addr));
             addr.s_addr = inet_addr(multicastInterfaceIP);
-            if (setsockopt(m_Socket, IPPROTO_IP, IP_MULTICAST_IF, reinterpret_cast<const char *>(&addr), sizeof(addr)) == SOCKET_ERROR)
+            if (setsockopt(m_Socket, IPPROTO_IP, IP_MULTICAST_IF, reinterpret_cast<const char*>(&addr), sizeof(addr)) == SOCKET_ERROR)
             {
               char text[256];
               sprintf(text, "%s setsockopt(IP_MULTICAST_IF) failed with error %d", EosUdpIn::GetLogPrefix(m_LogPrefix), WSAGetLastError());
@@ -307,13 +307,13 @@ void EosUdpOut_Win::Shutdown()
 
 ////////////////////////////////////////////////////////////////////////////////
 
-bool EosUdpOut_Win::SendPacket(EosLog &log, const char *buf, int len)
+bool EosUdpOut_Win::SendPacket(EosLog& log, const char* buf, int len)
 {
   if (IsInitialized())
   {
     if (buf && len > 0)
     {
-      int bytesSent = sendto(m_Socket, buf, len, 0, reinterpret_cast<sockaddr *>(&m_Addr), static_cast<int>(sizeof(m_Addr)));
+      int bytesSent = sendto(m_Socket, buf, len, 0, reinterpret_cast<sockaddr*>(&m_Addr), static_cast<int>(sizeof(m_Addr)));
       if (bytesSent == SOCKET_ERROR)
       {
         char text[256];

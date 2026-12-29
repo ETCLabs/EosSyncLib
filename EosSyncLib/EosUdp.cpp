@@ -42,7 +42,7 @@ EosUdpIn::~EosUdpIn()
 
 ////////////////////////////////////////////////////////////////////////////////
 
-void EosUdpIn::SetLogPrefix(const char *name, const char *ip, unsigned short port, std::string &logPrefix)
+void EosUdpIn::SetLogPrefix(const char* name, const char* ip, unsigned short port, std::string& logPrefix)
 {
   if (ip)
     logPrefix = ip;
@@ -66,14 +66,14 @@ void EosUdpIn::SetLogPrefix(const char *name, const char *ip, unsigned short por
 
 ////////////////////////////////////////////////////////////////////////////////
 
-const char *EosUdpIn::GetLogPrefix(const std::string &logPrefix)
+const char* EosUdpIn::GetLogPrefix(const std::string& logPrefix)
 {
   return (logPrefix.c_str() ? logPrefix.c_str() : "");
 }
 
 ////////////////////////////////////////////////////////////////////////////////
 
-EosUdpIn *EosUdpIn::Create()
+EosUdpIn* EosUdpIn::Create()
 {
 #ifdef WIN32
   return (new EosUdpIn_Win());
@@ -84,7 +84,7 @@ EosUdpIn *EosUdpIn::Create()
 
 ////////////////////////////////////////////////////////////////////////////////
 
-EosUdpOut *EosUdpOut::Create()
+EosUdpOut* EosUdpOut::Create()
 {
 #ifdef WIN32
   return (new EosUdpOut_Win());

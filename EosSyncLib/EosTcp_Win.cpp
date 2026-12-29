@@ -41,7 +41,7 @@ EosTcp_Win::~EosTcp_Win()
 
 ////////////////////////////////////////////////////////////////////////////////
 
-bool EosTcp_Win::Initialize(EosLog &log, const char *ip, unsigned short port)
+bool EosTcp_Win::Initialize(EosLog& log, const char* ip, unsigned short port)
 {
   if (m_Socket == INVALID_SOCKET)
   {
@@ -65,7 +65,7 @@ bool EosTcp_Win::Initialize(EosLog &log, const char *ip, unsigned short port)
           // temporarily make socket non-blocking during connect
           SetSocketBlocking(log, m_LogPrefix, m_Socket, false);
 
-          if (connect(m_Socket, reinterpret_cast<const sockaddr *>(&addr), static_cast<int>(sizeof(addr))) == 0)
+          if (connect(m_Socket, reinterpret_cast<const sockaddr*>(&addr), static_cast<int>(sizeof(addr))) == 0)
           {
             char text[256];
             sprintf(text, "%s connected", GetLogPrefix(m_LogPrefix));
@@ -127,12 +127,12 @@ bool EosTcp_Win::Initialize(EosLog &log, const char *ip, unsigned short port)
 
 ////////////////////////////////////////////////////////////////////////////////
 
-bool EosTcp_Win::InitializeAccepted(EosLog &log, void *pSocket)
+bool EosTcp_Win::InitializeAccepted(EosLog& log, void* pSocket)
 {
   if (m_Socket == INVALID_SOCKET)
   {
     if (pSocket)
-      m_Socket = *static_cast<SOCKET *>(pSocket);
+      m_Socket = *static_cast<SOCKET*>(pSocket);
 
     if (m_Socket != INVALID_SOCKET)
     {
@@ -184,7 +184,7 @@ void EosTcp_Win::Shutdown()
 
 ////////////////////////////////////////////////////////////////////////////////
 
-void EosTcp_Win::Tick(EosLog &log)
+void EosTcp_Win::Tick(EosLog& log)
 {
   if (m_Socket != INVALID_SOCKET)
   {
@@ -226,7 +226,7 @@ void EosTcp_Win::Tick(EosLog &log)
 
 ////////////////////////////////////////////////////////////////////////////////
 
-bool EosTcp_Win::Send(EosLog &log, const char *data, size_t size)
+bool EosTcp_Win::Send(EosLog& log, const char* data, size_t size)
 {
   if (m_Socket != INVALID_SOCKET)
   {
@@ -269,7 +269,7 @@ bool EosTcp_Win::Send(EosLog &log, const char *data, size_t size)
 
 ////////////////////////////////////////////////////////////////////////////////
 
-const char *EosTcp_Win::Recv(EosLog &log, unsigned int timeoutMS, size_t &size)
+const char* EosTcp_Win::Recv(EosLog& log, unsigned int timeoutMS, size_t& size)
 {
   if (m_Socket != INVALID_SOCKET)
   {
@@ -333,7 +333,7 @@ const char *EosTcp_Win::Recv(EosLog &log, unsigned int timeoutMS, size_t &size)
 
 ////////////////////////////////////////////////////////////////////////////////
 
-bool EosTcp_Win::SetSocketBlocking(EosLog &log, const std::string &logPrefix, SOCKET socket, bool b)
+bool EosTcp_Win::SetSocketBlocking(EosLog& log, const std::string& logPrefix, SOCKET socket, bool b)
 {
   if (socket != INVALID_SOCKET)
   {
@@ -375,18 +375,18 @@ EosTcpServer_Win::~EosTcpServer_Win()
 
 ////////////////////////////////////////////////////////////////////////////////
 
-bool EosTcpServer_Win::Initialize(EosLog &log, unsigned short port)
+bool EosTcpServer_Win::Initialize(EosLog& log, unsigned short port)
 {
   return Initialize(log, 0, port);
 }
 
 ////////////////////////////////////////////////////////////////////////////////
 
-bool EosTcpServer_Win::Initialize(EosLog &log, const char *ip, unsigned short port)
+bool EosTcpServer_Win::Initialize(EosLog& log, const char* ip, unsigned short port)
 {
   if (m_Socket == INVALID_SOCKET)
   {
-    const char *actualIP = (ip ? ip : "0.0.0.0");
+    const char* actualIP = (ip ? ip : "0.0.0.0");
     EosTcp::SetLogPrefix("tcp server", actualIP, port, m_LogPrefix);
 
     WSADATA wsaData;
@@ -397,7 +397,7 @@ bool EosTcpServer_Win::Initialize(EosLog &log, const char *ip, unsigned short po
       if (m_Socket != INVALID_SOCKET)
       {
         int optval = 1;
-        if (setsockopt(m_Socket, SOL_SOCKET, SO_REUSEADDR, (const char *)&optval, sizeof(optval)) == SOCKET_ERROR)
+        if (setsockopt(m_Socket, SOL_SOCKET, SO_REUSEADDR, (const char*)&optval, sizeof(optval)) == SOCKET_ERROR)
         {
           char text[256];
           sprintf(text, "%s setsockopt(SO_REUSEADDR) failed with error %d", EosTcp::GetLogPrefix(m_LogPrefix), WSAGetLastError());
@@ -409,7 +409,7 @@ bool EosTcpServer_Win::Initialize(EosLog &log, const char *ip, unsigned short po
         addr.sin_family = AF_INET;
         addr.sin_addr.S_un.S_addr = inet_addr(actualIP);
         addr.sin_port = htons(port);
-        result = bind(m_Socket, reinterpret_cast<sockaddr *>(&addr), sizeof(addr));
+        result = bind(m_Socket, reinterpret_cast<sockaddr*>(&addr), sizeof(addr));
         if (result != SOCKET_ERROR)
         {
           result = listen(m_Socket, SOMAXCONN);
@@ -484,9 +484,9 @@ void EosTcpServer_Win::Shutdown()
 
 ////////////////////////////////////////////////////////////////////////////////
 
-EosTcp *EosTcpServer_Win::Recv(EosLog &log, unsigned int timeoutMS, void *addr, int *addrSize)
+EosTcp* EosTcpServer_Win::Recv(EosLog& log, unsigned int timeoutMS, void* addr, int* addrSize)
 {
-  EosTcp *newConnection = 0;
+  EosTcp* newConnection = 0;
 
   if (m_Socket != INVALID_SOCKET)
   {
@@ -503,14 +503,14 @@ EosTcp *EosTcpServer_Win::Recv(EosLog &log, unsigned int timeoutMS, void *addr, 
       int result = select(0, &readfds, 0, 0, &timeout);
       if (result > 0)
       {
-        SOCKET s = accept(m_Socket, static_cast<sockaddr *>(addr), addrSize);
+        SOCKET s = accept(m_Socket, static_cast<sockaddr*>(addr), addrSize);
         if (s != INVALID_SOCKET)
         {
           newConnection = EosTcp::Create();
           newConnection->InitializeAccepted(log, &s);
 
-          sockaddr_in *addr_in = static_cast<sockaddr_in *>(addr);
-          char *ip = inet_ntoa(addr_in->sin_addr);
+          sockaddr_in* addr_in = static_cast<sockaddr_in*>(addr);
+          char* ip = inet_ntoa(addr_in->sin_addr);
           char text[256];
           sprintf(text, "%s new connection(%s:%u)", EosTcp::GetLogPrefix(m_LogPrefix), ip ? ip : "", addr_in->sin_port);
           log.AddInfo(text);

@@ -38,10 +38,10 @@ public:
   EosUdpIn_Mac();
   virtual ~EosUdpIn_Mac();
 
-  virtual bool Initialize(EosLog &log, const char *ip, unsigned short port, const char *multicastInterfaceIP = nullptr);
+  virtual bool Initialize(EosLog& log, const char* ip, unsigned short port, const char* multicastInterfaceIP = nullptr);
   virtual bool IsInitialized() const { return (m_Socket != -1); }
   virtual void Shutdown();
-  virtual const char *RecvPacket(EosLog &log, unsigned int timeoutMS, unsigned int retryCount, int &len, void *addr, int *addrSize);
+  virtual const char* RecvPacket(EosLog& log, unsigned int timeoutMS, unsigned int retryCount, int& len, void* addr, int* addrSize);
 
 private:
   int m_Socket;
@@ -55,10 +55,10 @@ public:
   EosUdpOut_Mac();
   virtual ~EosUdpOut_Mac();
 
-  virtual bool Initialize(EosLog &log, const char *ip, unsigned short port, const char *multicastInterfaceIP = nullptr);
+  virtual bool Initialize(EosLog& log, const char* ip, unsigned short port, const char* multicastInterfaceIP = nullptr);
   virtual bool IsInitialized() const { return (m_Socket != -1); }
   virtual void Shutdown();
-  virtual bool SendPacket(EosLog &log, const char *buf, int len);
+  virtual bool SendPacket(EosLog& log, const char* buf, int len);
 
 private:
   int m_Socket;

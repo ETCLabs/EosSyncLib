@@ -24,123 +24,123 @@
 
 ////////////////////////////////////////////////////////////////////////////////
 
-void FlushLogQ(EosSyncLib &eosSyncLib)
+void FlushLogQ(EosSyncLib& eosSyncLib)
 {
-	EosLog::LOG_Q q;
-	eosSyncLib.GetLog().Flush(q);
-	for(EosLog::LOG_Q::const_iterator i=q.begin(); i!=q.end(); i++)
-	{
-		const EosLog::sLogMsg &msg = *i;
-		const char *str = msg.text.c_str();
-		if( str )
-		{
-			tm *t = localtime( &msg.timestamp );
-			const char *type = 0;
-			switch( msg.type )
-			{
-				//case EosLog::LOG_MSG_TYPE_DEBUG:	type="Debug"; break;
-				//case EosLog::LOG_MSG_TYPE_INFO:		type="Info"; break;
-				case EosLog::LOG_MSG_TYPE_WARNING:	type="Warning"; break;
-				case EosLog::LOG_MSG_TYPE_ERROR:	type="Error"; break;
-			}
-			if( type )
-				printf("[ %.2d:%.2d:%.2d - %s ] %s\n", t->tm_hour, t->tm_min, t->tm_sec, type, str);
-		}
-	}
+  EosLog::LOG_Q q;
+  eosSyncLib.GetLog().Flush(q);
+  for (EosLog::LOG_Q::const_iterator i = q.begin(); i != q.end(); i++)
+  {
+    const EosLog::sLogMsg& msg = *i;
+    const char* str = msg.text.c_str();
+    if (str)
+    {
+      tm* t = localtime(&msg.timestamp);
+      const char* type = 0;
+      switch (msg.type)
+      {
+        // case EosLog::LOG_MSG_TYPE_DEBUG:	type="Debug"; break;
+        // case EosLog::LOG_MSG_TYPE_INFO:		type="Info"; break;
+        case EosLog::LOG_MSG_TYPE_WARNING: type = "Warning"; break;
+        case EosLog::LOG_MSG_TYPE_ERROR: type = "Error"; break;
+      }
+      if (type)
+        printf("[ %.2d:%.2d:%.2d - %s ] %s\n", t->tm_hour, t->tm_min, t->tm_sec, type, str);
+    }
+  }
 }
 
 ////////////////////////////////////////////////////////////////////////////////
 
-void PrintSummary(const EosSyncData &syncData)
+void PrintSummary(const EosSyncData& syncData)
 {
-	const EosSyncData::SHOW_DATA &showData = syncData.GetShowData();
+  const EosSyncData::SHOW_DATA& showData = syncData.GetShowData();
 
-	for(EosSyncData::SHOW_DATA::const_iterator i=showData.begin(); i!=showData.end(); i++)
-	{
-		EosTarget::EnumEosTargetType targetType = i->first;
-		const EosSyncData::TARGETLIST_DATA &listData = i->second;
-		const char *targetName = EosTarget::GetNameForTargetType(targetType);
+  for (EosSyncData::SHOW_DATA::const_iterator i = showData.begin(); i != showData.end(); i++)
+  {
+    EosTarget::EnumEosTargetType targetType = i->first;
+    const EosSyncData::TARGETLIST_DATA& listData = i->second;
+    const char* targetName = EosTarget::GetNameForTargetType(targetType);
 
-		for(EosSyncData::TARGETLIST_DATA::const_iterator j=listData.begin(); j!=listData.end(); j++)
-		{
-			int listNumber = j->first;
-			const EosTargetList *targetList = j->second;
+    for (EosSyncData::TARGETLIST_DATA::const_iterator j = listData.begin(); j != listData.end(); j++)
+    {
+      int listNumber = j->first;
+      const EosTargetList* targetList = j->second;
 
-			if(listNumber > 0)
-				printf("%s list %d:\t%d\n", targetName, listNumber, static_cast<int>(targetList->GetNumTargets()));
-			else
-				printf("%s:\t%d\n", targetName, static_cast<int>(targetList->GetNumTargets()));
-		}
-	}
+      if (listNumber > 0)
+        printf("%s list %d:\t%d\n", targetName, listNumber, static_cast<int>(targetList->GetNumTargets()));
+      else
+        printf("%s:\t%d\n", targetName, static_cast<int>(targetList->GetNumTargets()));
+    }
+  }
 }
 
 ////////////////////////////////////////////////////////////////////////////////
 
 int main(int /*argc*/, char** /*argv*/)
 {
-	EosTimer::Init();
-	
-	printf("Connecting...\n");
+  EosTimer::Init();
 
-	EosSyncLib eosSyncLib;
-	if( eosSyncLib.Initialize("127.0.0.1",EosSyncLib::DEFAULT_PORT) )
-	{
-		bool wasConnected = false;
-		bool wasSyncd = false;
-		
-		for(;;)
-		{
-			eosSyncLib.Tick();
-			FlushLogQ(eosSyncLib);
+  printf("Connecting...\n");
 
-			bool isConnected = eosSyncLib.IsConnected();
-			bool isSyncd = (eosSyncLib.GetData().GetStatus().GetValue() == EosSyncStatus::SYNC_STATUS_COMPLETE);
+  EosSyncLib eosSyncLib;
+  if (eosSyncLib.Initialize("127.0.0.1", EosSyncLib::DEFAULT_PORT))
+  {
+    bool wasConnected = false;
+    bool wasSyncd = false;
 
-			if(wasConnected != isConnected)
-			{
-				if( isConnected )
-				{
-					printf("Connected\n");
-					printf("Synchronizing\n");
-				}
-				else
-				{
-					printf("Disconnected\n");
-					break;
-				}
-			}
+    for (;;)
+    {
+      eosSyncLib.Tick();
+      FlushLogQ(eosSyncLib);
 
-			if( isConnected )
-			{
-				if(!isSyncd && eosSyncLib.GetData().GetStatus().GetDirty())
-					printf(".");
+      bool isConnected = eosSyncLib.IsConnected();
+      bool isSyncd = (eosSyncLib.GetData().GetStatus().GetValue() == EosSyncStatus::SYNC_STATUS_COMPLETE);
 
-				if(wasSyncd != isSyncd)
-				{
-					if( isSyncd )
-					{
-						printf("Synchronized\n");
-						PrintSummary( eosSyncLib.GetData() );
-					}
-					else
-						printf("Not Synchronized...\n");
-				}
+      if (wasConnected != isConnected)
+      {
+        if (isConnected)
+        {
+          printf("Connected\n");
+          printf("Synchronizing\n");
+        }
+        else
+        {
+          printf("Disconnected\n");
+          break;
+        }
+      }
 
-				eosSyncLib.ClearDirty();
-			}
-			
-			fflush(stdout);
-			
-			wasConnected = isConnected;
-			wasSyncd = isSyncd;
-			
-			EosTimer::SleepMS(10);
-		}
+      if (isConnected)
+      {
+        if (!isSyncd && eosSyncLib.GetData().GetStatus().GetDirty())
+          printf(".");
 
-		eosSyncLib.Shutdown();
-	}
+        if (wasSyncd != isSyncd)
+        {
+          if (isSyncd)
+          {
+            printf("Synchronized\n");
+            PrintSummary(eosSyncLib.GetData());
+          }
+          else
+            printf("Not Synchronized...\n");
+        }
 
-	return 0;
+        eosSyncLib.ClearDirty();
+      }
+
+      fflush(stdout);
+
+      wasConnected = isConnected;
+      wasSyncd = isSyncd;
+
+      EosTimer::SleepMS(10);
+    }
+
+    eosSyncLib.Shutdown();
+  }
+
+  return 0;
 }
 
 ////////////////////////////////////////////////////////////////////////////////

@@ -23,29 +23,29 @@
 
 ////////////////////////////////////////////////////////////////////////////////
 
-void EosLog::Add(EnumLogMsgType type, const std::string &text)
+void EosLog::Add(EnumLogMsgType type, const std::string& text)
 {
-	sLogMsg msg;
-	msg.type = type;
-	msg.timestamp = time(0);
-	msg.text = text;
-	m_Q.push_back(msg);
+  sLogMsg msg;
+  msg.type = type;
+  msg.timestamp = time(0);
+  msg.text = text;
+  m_Q.push_back(msg);
 
-	//switch( type )
-	//{
-	//	case LOG_MSG_TYPE_WARNING:
-	//	case LOG_MSG_TYPE_ERROR:
-	//		printf("%s\n", text.c_str());	// convienient place to set a breakpoint
-	//		break;
-	//}
+  // switch( type )
+  //{
+  //	case LOG_MSG_TYPE_WARNING:
+  //	case LOG_MSG_TYPE_ERROR:
+  //		printf("%s\n", text.c_str());	// convienient place to set a breakpoint
+  //		break;
+  // }
 }
 
 ////////////////////////////////////////////////////////////////////////////////
 
-void EosLog::Flush(LOG_Q &q)
+void EosLog::Flush(LOG_Q& q)
 {
-	q.clear();
-	m_Q.swap(q);
+  q.clear();
+  m_Q.swap(q);
 }
 
 ////////////////////////////////////////////////////////////////////////////////

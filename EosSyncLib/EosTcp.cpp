@@ -36,7 +36,7 @@ EosTcp::EosTcp()
 
 ////////////////////////////////////////////////////////////////////////////////
 
-void EosTcp::SetLogPrefix(const char *name, const char *ip, unsigned short port, std::string &logPrefix)
+void EosTcp::SetLogPrefix(const char* name, const char* ip, unsigned short port, std::string& logPrefix)
 {
   if (ip)
     logPrefix = ip;
@@ -60,14 +60,14 @@ void EosTcp::SetLogPrefix(const char *name, const char *ip, unsigned short port,
 
 ////////////////////////////////////////////////////////////////////////////////
 
-const char *EosTcp::GetLogPrefix(const std::string &logPrefix)
+const char* EosTcp::GetLogPrefix(const std::string& logPrefix)
 {
   return (logPrefix.c_str() ? logPrefix.c_str() : "");
 }
 
 ////////////////////////////////////////////////////////////////////////////////
 
-EosTcp *EosTcp::Create()
+EosTcp* EosTcp::Create()
 {
 #ifdef WIN32
   return (new EosTcp_Win());
@@ -85,7 +85,7 @@ EosTcpServer::EosTcpServer()
 
 ////////////////////////////////////////////////////////////////////////////////
 
-EosTcpServer *EosTcpServer::Create()
+EosTcpServer* EosTcpServer::Create()
 {
 #ifdef WIN32
   return (new EosTcpServer_Win());

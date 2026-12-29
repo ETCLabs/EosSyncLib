@@ -37,18 +37,18 @@ public:
   EosTcp_Win();
   virtual ~EosTcp_Win();
 
-  virtual bool Initialize(EosLog &log, const char *ip, unsigned short port);
-  virtual bool InitializeAccepted(EosLog &log, void *pSocket);
+  virtual bool Initialize(EosLog& log, const char* ip, unsigned short port);
+  virtual bool InitializeAccepted(EosLog& log, void* pSocket);
   virtual void Shutdown();
-  virtual void Tick(EosLog &log);
-  virtual bool Send(EosLog &log, const char *data, size_t size);
-  virtual const char *Recv(EosLog &log, unsigned int timeoutMS, size_t &size);
+  virtual void Tick(EosLog& log);
+  virtual bool Send(EosLog& log, const char* data, size_t size);
+  virtual const char* Recv(EosLog& log, unsigned int timeoutMS, size_t& size);
 
-  static bool SetSocketBlocking(EosLog &log, const std::string &logPrefix, SOCKET socket, bool b);
+  static bool SetSocketBlocking(EosLog& log, const std::string& logPrefix, SOCKET socket, bool b);
 
 private:
   SOCKET m_Socket;
-  char *m_RecvBuf;
+  char* m_RecvBuf;
   bool m_WSAStartup;
 };
 
@@ -60,10 +60,10 @@ public:
   EosTcpServer_Win();
   virtual ~EosTcpServer_Win();
 
-  virtual bool Initialize(EosLog &log, unsigned short port);
-  virtual bool Initialize(EosLog &log, const char *ip, unsigned short port);
+  virtual bool Initialize(EosLog& log, unsigned short port);
+  virtual bool Initialize(EosLog& log, const char* ip, unsigned short port);
   virtual void Shutdown();
-  virtual EosTcp *Recv(EosLog &log, unsigned int timeoutMS, void *addr, int *addrSize);
+  virtual EosTcp* Recv(EosLog& log, unsigned int timeoutMS, void* addr, int* addrSize);
 
 private:
   SOCKET m_Socket;

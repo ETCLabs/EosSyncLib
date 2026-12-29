@@ -47,7 +47,7 @@ EosTcp_Mac::~EosTcp_Mac()
 
 ////////////////////////////////////////////////////////////////////////////////
 
-bool EosTcp_Mac::Initialize(EosLog &log, const char *ip, unsigned short port)
+bool EosTcp_Mac::Initialize(EosLog& log, const char* ip, unsigned short port)
 {
   if (m_Socket == -1)
   {
@@ -65,7 +65,7 @@ bool EosTcp_Mac::Initialize(EosLog &log, const char *ip, unsigned short port)
         addr.sin_port = htons(port);
 
         int optval = 1;
-        if (setsockopt(m_Socket, SOL_SOCKET, SO_NOSIGPIPE, (const char *)&optval, sizeof(optval)) == -1)
+        if (setsockopt(m_Socket, SOL_SOCKET, SO_NOSIGPIPE, (const char*)&optval, sizeof(optval)) == -1)
         {
           char text[256];
           sprintf(text, "%s setsockopt(SO_NOSIGPIPE) failed with error %d", GetLogPrefix(m_LogPrefix), errno);
@@ -75,7 +75,7 @@ bool EosTcp_Mac::Initialize(EosLog &log, const char *ip, unsigned short port)
         // temporarily make socket non-blocking during connect
         SetSocketBlocking(log, m_LogPrefix, m_Socket, false);
 
-        if (connect(m_Socket, reinterpret_cast<const sockaddr *>(&addr), static_cast<int>(sizeof(addr))) == 0)
+        if (connect(m_Socket, reinterpret_cast<const sockaddr*>(&addr), static_cast<int>(sizeof(addr))) == 0)
         {
           char text[256];
           sprintf(text, "%s connected", GetLogPrefix(m_LogPrefix));
@@ -113,24 +113,24 @@ bool EosTcp_Mac::Initialize(EosLog &log, const char *ip, unsigned short port)
       log.AddError(text);
     }
   }
-  //else
+  // else
   //{
-  //  char text[256];
-  //  sprintf(text, "%s initialize failed, already initialized", GetLogPrefix(m_LogPrefix));
-  //  log.AddWarning(text);
-  //}
+  //   char text[256];
+  //   sprintf(text, "%s initialize failed, already initialized", GetLogPrefix(m_LogPrefix));
+  //   log.AddWarning(text);
+  // }
 
   return (m_Socket != -1);
 }
 
 ////////////////////////////////////////////////////////////////////////////////
 
-bool EosTcp_Mac::InitializeAccepted(EosLog &log, void *pSocket)
+bool EosTcp_Mac::InitializeAccepted(EosLog& log, void* pSocket)
 {
   if (m_Socket == -1)
   {
     if (pSocket)
-      m_Socket = *static_cast<int *>(pSocket);
+      m_Socket = *static_cast<int*>(pSocket);
 
     if (m_Socket != -1)
     {
@@ -174,7 +174,7 @@ void EosTcp_Mac::Shutdown()
 
 ////////////////////////////////////////////////////////////////////////////////
 
-void EosTcp_Mac::Tick(EosLog &log)
+void EosTcp_Mac::Tick(EosLog& log)
 {
   if (m_Socket != -1)
   {
@@ -238,7 +238,7 @@ void EosTcp_Mac::Tick(EosLog &log)
 
 ////////////////////////////////////////////////////////////////////////////////
 
-bool EosTcp_Mac::Send(EosLog &log, const char *data, size_t size)
+bool EosTcp_Mac::Send(EosLog& log, const char* data, size_t size)
 {
   if (m_Socket != -1)
   {
@@ -281,7 +281,7 @@ bool EosTcp_Mac::Send(EosLog &log, const char *data, size_t size)
 
 ////////////////////////////////////////////////////////////////////////////////
 
-const char *EosTcp_Mac::Recv(EosLog &log, unsigned int timeoutMS, size_t &size)
+const char* EosTcp_Mac::Recv(EosLog& log, unsigned int timeoutMS, size_t& size)
 {
   if (m_Socket != -1)
   {
@@ -349,7 +349,7 @@ const char *EosTcp_Mac::Recv(EosLog &log, unsigned int timeoutMS, size_t &size)
 
 ////////////////////////////////////////////////////////////////////////////////
 
-bool EosTcp_Mac::SetSocketBlocking(EosLog &log, const std::string &logPrefix, int socket, bool b)
+bool EosTcp_Mac::SetSocketBlocking(EosLog& log, const std::string& logPrefix, int socket, bool b)
 {
   if (socket != -1)
   {
@@ -401,25 +401,25 @@ EosTcpServer_Mac::~EosTcpServer_Mac()
 
 ////////////////////////////////////////////////////////////////////////////////
 
-bool EosTcpServer_Mac::Initialize(EosLog &log, unsigned short port)
+bool EosTcpServer_Mac::Initialize(EosLog& log, unsigned short port)
 {
   return Initialize(log, 0, port);
 }
 
 ////////////////////////////////////////////////////////////////////////////////
 
-bool EosTcpServer_Mac::Initialize(EosLog &log, const char *ip, unsigned short port)
+bool EosTcpServer_Mac::Initialize(EosLog& log, const char* ip, unsigned short port)
 {
   if (m_Socket == -1)
   {
-    const char *actualIP = (ip ? ip : "0.0.0.0");
+    const char* actualIP = (ip ? ip : "0.0.0.0");
     EosTcp::SetLogPrefix("tcp server", actualIP, port, m_LogPrefix);
 
     m_Socket = socket(AF_INET, SOCK_STREAM, 0);
     if (m_Socket != -1)
     {
       int optval = 1;
-      if (setsockopt(m_Socket, SOL_SOCKET, SO_REUSEADDR, (const char *)&optval, sizeof(optval)) == -1)
+      if (setsockopt(m_Socket, SOL_SOCKET, SO_REUSEADDR, (const char*)&optval, sizeof(optval)) == -1)
       {
         char text[256];
         sprintf(text, "%s setsockopt(SO_REUSEADDR) failed with error %d", EosTcp::GetLogPrefix(m_LogPrefix), errno);
@@ -427,7 +427,7 @@ bool EosTcpServer_Mac::Initialize(EosLog &log, const char *ip, unsigned short po
       }
 
       optval = 1;
-      if (setsockopt(m_Socket, SOL_SOCKET, SO_NOSIGPIPE, (const char *)&optval, sizeof(optval)) == -1)
+      if (setsockopt(m_Socket, SOL_SOCKET, SO_NOSIGPIPE, (const char*)&optval, sizeof(optval)) == -1)
       {
         char text[256];
         sprintf(text, "%s setsockopt(SO_NOSIGPIPE) failed with error %d", EosTcp::GetLogPrefix(m_LogPrefix), errno);
@@ -440,7 +440,7 @@ bool EosTcpServer_Mac::Initialize(EosLog &log, const char *ip, unsigned short po
       addr.sin_addr.s_addr = inet_addr(actualIP);
       addr.sin_port = htons(port);
 
-      int result = bind(m_Socket, reinterpret_cast<sockaddr *>(&addr), static_cast<socklen_t>(sizeof(addr)));
+      int result = bind(m_Socket, reinterpret_cast<sockaddr*>(&addr), static_cast<socklen_t>(sizeof(addr)));
       if (result != -1)
       {
         result = listen(m_Socket, SOMAXCONN);
@@ -504,9 +504,9 @@ void EosTcpServer_Mac::Shutdown()
 
 ////////////////////////////////////////////////////////////////////////////////
 
-EosTcp *EosTcpServer_Mac::Recv(EosLog &log, unsigned int timeoutMS, void *addr, int *addrSize)
+EosTcp* EosTcpServer_Mac::Recv(EosLog& log, unsigned int timeoutMS, void* addr, int* addrSize)
 {
-  EosTcp *newConnection = 0;
+  EosTcp* newConnection = 0;
 
   if (m_Socket != -1)
   {
@@ -524,15 +524,15 @@ EosTcp *EosTcpServer_Mac::Recv(EosLog &log, unsigned int timeoutMS, void *addr, 
       if (result > 0)
       {
         socklen_t addrLen = static_cast<socklen_t>(*addrSize);
-        int s = accept(m_Socket, static_cast<sockaddr *>(addr), &addrLen);
+        int s = accept(m_Socket, static_cast<sockaddr*>(addr), &addrLen);
         if (s != -1)
         {
           *addrSize = static_cast<int>(addrLen);
           newConnection = EosTcp::Create();
           newConnection->InitializeAccepted(log, &s);
 
-          sockaddr_in *addr_in = static_cast<sockaddr_in *>(addr);
-          char *ip = inet_ntoa(addr_in->sin_addr);
+          sockaddr_in* addr_in = static_cast<sockaddr_in*>(addr);
+          char* ip = inet_ntoa(addr_in->sin_addr);
           char text[256];
           sprintf(text, "%s new connection(%s:%u)", EosTcp::GetLogPrefix(m_LogPrefix), ip ? ip : "", addr_in->sin_port);
           log.AddInfo(text);

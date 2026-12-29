@@ -40,7 +40,7 @@ EosUdpIn_Mac::~EosUdpIn_Mac()
 
 ////////////////////////////////////////////////////////////////////////////////
 
-bool EosUdpIn_Mac::Initialize(EosLog &log, const char *ip, unsigned short port, const char *multicastInterfaceIP /*= nullptr*/)
+bool EosUdpIn_Mac::Initialize(EosLog& log, const char* ip, unsigned short port, const char* multicastInterfaceIP /*= nullptr*/)
 {
   if (!IsInitialized())
   {
@@ -52,7 +52,7 @@ bool EosUdpIn_Mac::Initialize(EosLog &log, const char *ip, unsigned short port, 
       if (m_Socket != -1)
       {
         int optval = 1;
-        if (setsockopt(m_Socket, SOL_SOCKET, SO_REUSEADDR, (const char *)&optval, sizeof(optval)) == -1)
+        if (setsockopt(m_Socket, SOL_SOCKET, SO_REUSEADDR, (const char*)&optval, sizeof(optval)) == -1)
         {
           char text[256];
           sprintf(text, "%s setsockopt(SO_REUSEADDR) failed with error %d", GetLogPrefix(m_LogPrefix), errno);
@@ -64,7 +64,7 @@ bool EosUdpIn_Mac::Initialize(EosLog &log, const char *ip, unsigned short port, 
         addr.sin_family = AF_INET;
         addr.sin_addr.s_addr = htonl(INADDR_ANY);
         addr.sin_port = htons(port);
-        int result = bind(m_Socket, reinterpret_cast<sockaddr *>(&addr), static_cast<socklen_t>(sizeof(addr)));
+        int result = bind(m_Socket, reinterpret_cast<sockaddr*>(&addr), static_cast<socklen_t>(sizeof(addr)));
         if (result != -1)
         {
           if (multicastInterfaceIP)
@@ -73,7 +73,7 @@ bool EosUdpIn_Mac::Initialize(EosLog &log, const char *ip, unsigned short port, 
             memset(&imr, 0, sizeof(imr));
             imr.imr_multiaddr.s_addr = inet_addr(ip);
             imr.imr_interface.s_addr = inet_addr(multicastInterfaceIP);
-            if (setsockopt(m_Socket, IPPROTO_IP, IP_ADD_MEMBERSHIP, reinterpret_cast<const char *>(&imr), sizeof(imr)) == -1)
+            if (setsockopt(m_Socket, IPPROTO_IP, IP_ADD_MEMBERSHIP, reinterpret_cast<const char*>(&imr), sizeof(imr)) == -1)
             {
               char text[256];
               sprintf(text, "%s setsockopt(IP_ADD_MEMBERSHIP) failed with error %d", GetLogPrefix(m_LogPrefix), errno);
@@ -131,7 +131,7 @@ void EosUdpIn_Mac::Shutdown()
 
 ////////////////////////////////////////////////////////////////////////////////
 
-const char *EosUdpIn_Mac::RecvPacket(EosLog &log, unsigned int timeoutMS, unsigned int retryCount, int &len, void *addr, int *addrSize)
+const char* EosUdpIn_Mac::RecvPacket(EosLog& log, unsigned int timeoutMS, unsigned int retryCount, int& len, void* addr, int* addrSize)
 {
   if (IsInitialized())
   {
@@ -149,7 +149,7 @@ const char *EosUdpIn_Mac::RecvPacket(EosLog &log, unsigned int timeoutMS, unsign
       if (result > 0)
       {
         socklen_t fromSize = (addrSize ? static_cast<socklen_t>(*addrSize) : 0);
-        len = static_cast<int>(recvfrom(m_Socket, m_RecvBuf, EOS_UDP_RECV_BUF_LEN, 0, static_cast<sockaddr *>(addr), (addr && addrSize) ? (&fromSize) : 0));
+        len = static_cast<int>(recvfrom(m_Socket, m_RecvBuf, EOS_UDP_RECV_BUF_LEN, 0, static_cast<sockaddr*>(addr), (addr && addrSize) ? (&fromSize) : 0));
         if (len == -1)
         {
           char text[256];
@@ -203,7 +203,7 @@ EosUdpOut_Mac::~EosUdpOut_Mac()
 
 ////////////////////////////////////////////////////////////////////////////////
 
-bool EosUdpOut_Mac::Initialize(EosLog &log, const char *ip, unsigned short port, const char *multicastInterfaceIP /*= nullptr*/)
+bool EosUdpOut_Mac::Initialize(EosLog& log, const char* ip, unsigned short port, const char* multicastInterfaceIP /*= nullptr*/)
 {
   if (!IsInitialized())
   {
@@ -219,7 +219,7 @@ bool EosUdpOut_Mac::Initialize(EosLog &log, const char *ip, unsigned short port,
           in_addr addr;
           memset(&addr, 0, sizeof(addr));
           addr.s_addr = inet_addr(multicastInterfaceIP);
-          if (setsockopt(m_Socket, IPPROTO_IP, IP_MULTICAST_IF, reinterpret_cast<const char *>(&addr), sizeof(addr)) == -1)
+          if (setsockopt(m_Socket, IPPROTO_IP, IP_MULTICAST_IF, reinterpret_cast<const char*>(&addr), sizeof(addr)) == -1)
           {
             char text[256];
             sprintf(text, "%s setsockopt(IP_MULTICAST_IF) failed with error %d", EosUdpIn::GetLogPrefix(m_LogPrefix), errno);
@@ -229,7 +229,7 @@ bool EosUdpOut_Mac::Initialize(EosLog &log, const char *ip, unsigned short port,
         else
         {
           int optval = 1;
-          if (setsockopt(m_Socket, SOL_SOCKET, SO_BROADCAST, reinterpret_cast<const char *>(&optval), sizeof(optval)) == -1)
+          if (setsockopt(m_Socket, SOL_SOCKET, SO_BROADCAST, reinterpret_cast<const char*>(&optval), sizeof(optval)) == -1)
           {
             char text[256];
             sprintf(text, "%s setsockopt(SO_BROADCAST) failed with error %d", EosUdpIn::GetLogPrefix(m_LogPrefix), errno);
@@ -283,13 +283,13 @@ void EosUdpOut_Mac::Shutdown()
 
 ////////////////////////////////////////////////////////////////////////////////
 
-bool EosUdpOut_Mac::SendPacket(EosLog &log, const char *buf, int len)
+bool EosUdpOut_Mac::SendPacket(EosLog& log, const char* buf, int len)
 {
   if (IsInitialized())
   {
     if (buf && len > 0)
     {
-      int bytesSent = static_cast<int>(sendto(m_Socket, buf, len, 0, reinterpret_cast<sockaddr *>(&m_Addr), static_cast<socklen_t>(sizeof(m_Addr))));
+      int bytesSent = static_cast<int>(sendto(m_Socket, buf, len, 0, reinterpret_cast<sockaddr*>(&m_Addr), static_cast<socklen_t>(sizeof(m_Addr))));
       if (bytesSent == -1)
       {
         char text[256];
